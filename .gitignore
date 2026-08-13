@@ -1,2 +1,5 @@
 .vercel/
 Thumbs.db
+
+.vercel
+.env*

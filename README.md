@@ -3,9 +3,22 @@
 Dövizini (USD/EUR) TL'ye çevirip vadeli mevduata yatıran birinin, vade sonunda
 dövize geri dönüşünün **hangi kur seviyesine kadar kârlı olduğunu** hesaplar.
 
+**Canlı:** https://kirilma-noktasi.vercel.app — PWA olarak telefona kurulabilir
+(tarayıcı menüsünden "Ana ekrana ekle").
+
 ## Kullanım
 
-`index.html` dosyasını tarayıcıda aç — kurulum, bağımlılık, sunucu gerekmez.
+Canlı adresi aç ya da `index.html` dosyasını tarayıcıda aç — kurulum,
+bağımlılık, sunucu gerekmez.
+
+## Deploy
+
+Vercel projesi: `kirilma-noktasi` (CLI ile bağlı). Güncelleme yayınlamak için
+klasör içinde:
+
+```bash
+vercel deploy --prod --yes
+```
 Açılışta güncel kuru internetten çekmeyi dener (ECB/Frankfurter, olmazsa
 open.er-api.com); çevrimdışıysa kuru elle girebilirsin.
 
