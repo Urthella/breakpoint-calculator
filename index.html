@@ -13,7 +13,8 @@
 <meta property="og:title" content="Kırılma Noktası — TL Mevduat Başabaş Hesaplayıcı">
 <meta property="og:description" content="Dövizini TL mevduata yatırdığında dövize dönüşün hangi kura kadar kârlı olduğunu hesapla.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/icons/icon-512.png">
+<meta property="og:url" content="https://kirilma-noktasi.vercel.app/">
+<meta property="og:image" content="https://kirilma-noktasi.vercel.app/icons/icon-512.png">
 <title>Kırılma Noktası — TL Mevduat Başabaş Hesaplayıcı</title>
 <style>
   :root {
@@ -22,10 +23,11 @@
     --surface:   #fcfcfb;
     --ink:       #0b0b0b;
     --ink-2:     #52514e;
-    --muted:     #898781;
+    --muted:     #6e6d67;
     --grid:      #e1e0d9;
     --axis:      #c3c2b7;
     --border:    rgba(11,11,11,0.10);
+    /* --muted açık temada AA (4,5:1) için #898781 yerine koyulaştırıldı */
     --series:    #2a78d6;
     --loss:      #e34948;
     --good-text: #006300;
@@ -218,10 +220,10 @@
     <section class="card" aria-label="Girdiler">
 
       <div class="field">
-        <label>Döviz cinsi</label>
-        <div class="seg" id="segCur">
-          <button type="button" data-cur="USD" class="on">USD&nbsp;$</button>
-          <button type="button" data-cur="EUR">EUR&nbsp;€</button>
+        <label id="curLabel">Döviz cinsi</label>
+        <div class="seg" id="segCur" role="group" aria-labelledby="curLabel">
+          <button type="button" data-cur="USD" class="on" aria-pressed="true">USD&nbsp;$</button>
+          <button type="button" data-cur="EUR" aria-pressed="false">EUR&nbsp;€</button>
         </div>
       </div>
 
@@ -236,7 +238,7 @@
           <input type="text" id="kur" inputmode="decimal" placeholder="örn. 45,00">
           <button type="button" class="btn" id="btnFetch">Güncel kuru çek</button>
         </div>
-        <div class="hint" id="kurNote">Kuru elle girebilir veya güncel kuru çekebilirsin.</div>
+        <div class="hint" id="kurNote" role="status">Kuru elle girebilir veya güncel kuru çekebilirsin.</div>
       </div>
 
       <div class="field">
@@ -247,11 +249,11 @@
       <div class="field">
         <label for="vade">Vade (gün)</label>
         <input type="text" id="vade" inputmode="decimal" value="92">
-        <div class="chips" id="vadeChips">
-          <button type="button" data-days="32">32</button>
-          <button type="button" data-days="92" class="on">92</button>
-          <button type="button" data-days="181">181</button>
-          <button type="button" data-days="367">367</button>
+        <div class="chips" id="vadeChips" role="group" aria-label="Vade kısayolları">
+          <button type="button" data-days="32" aria-pressed="false">32</button>
+          <button type="button" data-days="92" class="on" aria-pressed="true">92</button>
+          <button type="button" data-days="181" aria-pressed="false">181</button>
+          <button type="button" data-days="367" aria-pressed="false">367</button>
         </div>
       </div>
 
@@ -275,7 +277,7 @@
       <div class="field">
         <label for="gNum">Senaryo: beklenen yıllık kur artışı (%)</label>
         <div class="sliderrow">
-          <input type="range" id="gSlider" min="0" max="100" step="1" value="25">
+          <input type="range" id="gSlider" min="0" max="100" step="1" value="25" aria-label="Senaryo: beklenen yıllık kur artışı (%)">
           <input type="text" id="gNum" inputmode="decimal" value="25">
         </div>
       </div>
@@ -285,7 +287,7 @@
     <!-- ============ RESULTS ============ -->
     <section class="results" aria-label="Sonuçlar">
 
-      <div class="card hero">
+      <div class="card hero" aria-live="polite" aria-atomic="true">
         <div class="label">Kırılma noktası (başabaş kuru)</div>
         <div class="value" id="heroValue">—</div>
         <div class="sub" id="heroSub">Hesaplamak için bugünkü kuru gir.</div>
@@ -316,7 +318,7 @@
 
       <div class="card chart-card">
         <h2>Vade sonu kuruna göre getiri</h2>
-        <p class="desc">Döviz cinsinden net kazanç / kayıp — başabaş noktasının solunda kâr, sağında zarar.</p>
+        <p class="desc">Döviz cinsinden net kazanç / kayıp — başabaş noktasının solunda kâr, sağında zarar (kur makası ve masraflar hariç).</p>
         <div class="chart-wrap" id="chartWrap">
           <div class="empty" id="chartEmpty">Grafik için girdileri tamamla.</div>
           <svg id="chart" role="img" aria-label="Vade sonu kuruna göre döviz cinsinden getiri grafiği"></svg>
@@ -369,6 +371,7 @@
 
   const state = { cur: "USD", stopajTouched: false };
   const SYM = { USD: "$", EUR: "€" };
+  let rateGen = 0, rateInflight = 0; // bayat kur yanıtlarını düşürmek için
 
   /* ---------- parsing & formatting ---------- */
 
@@ -376,8 +379,16 @@
     if (typeof v !== "string") return NaN;
     v = v.trim().replace(/\s/g, "");
     if (!v) return NaN;
-    if (v.includes(".") && v.includes(",")) v = v.split(".").join("").replace(",", ".");
-    else v = v.replace(",", ".");
+    const lastDot = v.lastIndexOf("."), lastComma = v.lastIndexOf(",");
+    if (lastDot !== -1 && lastComma !== -1) {
+      v = lastComma > lastDot
+        ? v.split(".").join("").replace(",", ".")   // 1.234,56
+        : v.split(",").join("");                    // 1,234.56
+    } else if (lastComma !== -1) {
+      v = v.replace(",", ".");                      // 45,5
+    } else if (/^-?\d{1,3}(\.\d{3})+$/.test(v)) {
+      v = v.split(".").join("");                    // 10.000 → binlik ayraç
+    }
     const n = parseFloat(v);
     return Number.isFinite(n) ? n : NaN;
   }
@@ -418,11 +429,13 @@
     const netInt = grossInt * (1 - stopaj / 100);
     const T1 = amount * r0 * (1 + iNet);
     const fxFactor = 1 + (fx / 100) * t;
+    if (!(fxFactor > 0)) return null;
     const rBreak = (r0 * (1 + iNet)) / fxFactor;
     const tol = rBreak / r0 - 1;
     const tolAnnual = Math.pow(rBreak / r0, 365 / days) - 1;
     const gv = Number.isFinite(g) ? g : 0;
     const rExp = r0 * Math.pow(1 + gv / 100, t);
+    if (!Number.isFinite(rExp) || !(rExp > 0)) return null;
     const baseline = amount * fxFactor;
     const fxValue = T1 / rExp;
     const profit = fxValue - baseline;
@@ -436,10 +449,13 @@
   /* ---------- render ---------- */
 
   function render() {
-    const c = calc(readInputs());
+    const inp = readInputs();
+    const c = calc(inp);
     if (!c) {
       els.heroValue.textContent = "—";
-      els.heroSub.textContent = "Hesaplamak için bugünkü kuru gir.";
+      els.heroSub.textContent = inp.r0 > 0
+        ? "Girdileri kontrol et — bir değer eksik ya da geçersiz."
+        : "Hesaplamak için bugünkü kuru gir.";
       els.tiles.hidden = true;
       els.chart.style.display = "none";
       els.chartEmpty.style.display = "";
@@ -450,7 +466,8 @@
     els.heroValue.textContent = fmtKur(c.rBreak) + " ₺";
     els.heroSub.innerHTML =
       `Vade sonunda 1 ${sym} = <strong>${fmtKur(c.rBreak)} ₺</strong> seviyesinin ` +
-      `<strong>altındaysa</strong> dövize dönüşte kârdasın, üstündeyse zarardasın.`;
+      `<strong>altındaysa</strong> dövize dönüşte kârdasın, üstündeyse zarardasın ` +
+      `<span style="color:var(--muted)">(kur makası ve masraflar hariç)</span>.`;
 
     els.tiles.hidden = false;
     els.tileTL.textContent = fmtTL(c.T1);
@@ -501,7 +518,7 @@
     const m = { l: 52, r: 16, t: 26, b: 40 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
 
-    const xmin = Math.min(c.r0 * 0.985, c.rExp * 0.99);
+    const xmin = Math.min(c.r0 * 0.985, c.rExp * 0.99, c.rBreak * 0.99);
     const xmax = Math.max(c.rBreak * 1.12, c.rExp * 1.03, c.r0 * 1.02);
     let ymax = c.yAt(xmin), ymin = c.yAt(xmax);
     const pad = (ymax - ymin) * 0.14 || 0.01;
@@ -634,7 +651,7 @@
   function fillTable(c) {
     const tbody = els.dataTable.querySelector("tbody");
     tbody.innerHTML = "";
-    const xmin = Math.min(c.r0 * 0.985, c.rExp * 0.99);
+    const xmin = Math.min(c.r0 * 0.985, c.rExp * 0.99, c.rBreak * 0.99);
     const xmax = Math.max(c.rBreak * 1.12, c.rExp * 1.03, c.r0 * 1.02);
     const xs = [];
     for (let i = 0; i <= 6; i++) xs.push(xmin + ((xmax - xmin) * i) / 6);
@@ -656,6 +673,8 @@
 
   async function fetchRate(silent) {
     const cur = state.cur;
+    const gen = ++rateGen;
+    rateInflight++;
     els.btnFetch.disabled = true;
     if (!silent) els.kurNote.textContent = "Kur alınıyor…";
     try {
@@ -669,13 +688,17 @@
         if (r.ok) { const j = await r.json(); rate = j.rates && j.rates.TRY; src = "open.er-api.com"; }
       }
       if (!rate) throw new Error("no rate");
+      if (gen !== rateGen || cur !== state.cur) return; // bayat yanıt: kullanıcı yazdı ya da para birimi değişti
       els.kur.value = nf2.format(rate);
       els.kurNote.textContent = `Kaynak: ${src} — ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
       render();
     } catch (_) {
-      if (!silent) els.kurNote.textContent = "Kur alınamadı — elle girebilirsin.";
+      if (gen === rateGen && !silent) {
+        els.kurNote.textContent = "Kur alınamadı — elle girebilirsin.";
+        render();
+      }
     } finally {
-      els.btnFetch.disabled = false;
+      if (--rateInflight === 0) els.btnFetch.disabled = false;
     }
   }
 
@@ -683,11 +706,19 @@
 
   els.segCur.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-cur]");
-    if (!b) return;
+    if (!b || state.cur === b.dataset.cur) return;
     state.cur = b.dataset.cur;
-    for (const x of els.segCur.querySelectorAll("button")) x.classList.toggle("on", x === b);
+    for (const x of els.segCur.querySelectorAll("button")) {
+      const on = x === b;
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", String(on));
+    }
     for (const s of document.querySelectorAll("[data-cursym]")) s.textContent = SYM[state.cur];
-    if (els.kur.value.trim()) fetchRate(true); else render();
+    // eski para biriminin kuru yeni birim için geçersiz: temizle, boş duruma düş, yeni birimin kurunu çek
+    els.kur.value = "";
+    rateGen++;
+    render();
+    fetchRate(false);
   });
 
   els.vadeChips.addEventListener("click", (e) => {
@@ -700,8 +731,11 @@
 
   function syncVade() {
     const days = parseNum(els.vade.value);
-    for (const b of els.vadeChips.querySelectorAll("button"))
-      b.classList.toggle("on", parseNum(b.dataset.days) === days);
+    for (const b of els.vadeChips.querySelectorAll("button")) {
+      const on = parseNum(b.dataset.days) === days;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    }
     if (Number.isFinite(days) && days > 0) {
       const s = suggestedStopaj(days);
       els.stopajHint.textContent = `Vadeye göre önerilen: %${s} — güncel oranı bankandan teyit et.`;
@@ -710,7 +744,10 @@
   }
 
   els.vade.addEventListener("input", () => { syncVade(); render(); });
-  els.stopaj.addEventListener("input", () => { state.stopajTouched = true; render(); });
+  els.stopaj.addEventListener("input", () => {
+    state.stopajTouched = els.stopaj.value.trim() !== ""; // boşaltılırsa otomatik öneri geri gelsin
+    render();
+  });
 
   els.gSlider.addEventListener("input", () => { els.gNum.value = els.gSlider.value; render(); });
   els.gNum.addEventListener("input", () => {
@@ -719,7 +756,8 @@
     render();
   });
 
-  for (const id of ["amount", "kur", "faiz", "fxFaiz"]) $(id).addEventListener("input", render);
+  for (const id of ["amount", "faiz", "fxFaiz"]) $(id).addEventListener("input", render);
+  els.kur.addEventListener("input", () => { rateGen++; render(); }); // elle giriş, bekleyen fetch'i geçersiz kılar
   els.btnFetch.addEventListener("click", () => fetchRate(false));
 
   if ("ResizeObserver" in window) {
@@ -733,7 +771,7 @@
   if (!els.kur.value.trim()) fetchRate(true);
 
   /* PWA: yalnızca http(s) üzerinden servis edilirken service worker kaydet */
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname))) {
     addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   }
 })();

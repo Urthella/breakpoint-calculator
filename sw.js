@@ -1,14 +1,19 @@
-/* Kırılma Noktası — service worker: uygulama kabuğu önbellekte, kur API'leri her zaman ağdan */
-const CACHE = "kirilma-v1";
+/* Kırılma Noktası — service worker
+   - Navigasyonlar network-first (her deploy'da taze index.html), çevrimdışıysa önbellekten
+   - Diğer varlıklar cache-first + arka planda tazeleme (waitUntil ile garantili)
+   - Kur API'leri (cross-origin) hiç önbelleklenmez
+   - Önbellek anahtarı query'siz normalize edilir (utm'li linkler şişirmez)
+   - Yollar göreli: alt dizinde de çalışır */
+const CACHE = "kirilma-v2";
 const ASSETS = [
-  "/",
-  "/index.html",
-  "/manifest.webmanifest",
-  "/favicon.svg",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/icon-maskable-512.png",
-  "/icons/apple-touch-icon.png",
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./favicon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (e) => {
@@ -27,18 +32,38 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return; // kur API'leri ağdan
+  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  const key = url.origin + url.pathname; // query'siz anahtar
+
+  if (e.request.mode === "navigate") {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            e.waitUntil(caches.open(CACHE).then((c) => c.put(key, copy)));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(key, { ignoreSearch: true }).then((h) => h || caches.match("./index.html"))
+        )
+    );
+    return;
+  }
+
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => {
+    caches.match(key, { ignoreSearch: true }).then((hit) => {
       const net = fetch(e.request)
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, copy));
+            return caches.open(CACHE).then((c) => c.put(key, copy)).then(() => res);
           }
           return res;
         })
         .catch(() => hit);
+      e.waitUntil(net.then(() => undefined, () => undefined));
       return hit || net;
     })
   );
