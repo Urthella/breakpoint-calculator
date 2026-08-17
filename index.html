@@ -51,6 +51,7 @@
   }
 
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--page);
@@ -59,7 +60,185 @@
     font-size: 15px;
     line-height: 1.45;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 48px; }
+  section[id] { scroll-margin-top: 84px; }
+
+  /* ---------- yapışkan başlık ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 14px 4px;
+    background: color-mix(in srgb, var(--page) 82%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar .brand { display: flex; align-items: center; gap: 9px; font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; }
+  .topnav { display: flex; gap: 4px; }
+  .topnav a {
+    color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 550;
+    padding: 7px 11px; border-radius: 999px;
+    transition: color .15s ease, background-color .15s ease;
+  }
+  .topnav a:hover { color: var(--ink); background: var(--surface); }
+  @media (max-width: 760px) { .topnav { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero-sec {
+    position: relative; overflow: hidden;
+    padding: 64px 4px 40px;
+  }
+  .hero-water {
+    position: absolute; right: -30px; top: -60px;
+    font-size: 340px; font-weight: 700; line-height: 1;
+    color: var(--ink); opacity: 0.04;
+    pointer-events: none; user-select: none;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 550; color: var(--ink-2);
+  }
+  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--series); }
+  .hero-sec h1 {
+    margin: 14px 0 14px;
+    font-size: clamp(34px, 6vw, 56px);
+    font-weight: 650; line-height: 1.04; letter-spacing: -0.02em;
+    max-width: 20ch;
+  }
+  .line { display: block; overflow: hidden; }
+  .line-in { display: block; transform: translateY(110%); animation: lineup .9s cubic-bezier(.215,.61,.355,1) forwards; animation-delay: var(--d, 0ms); }
+  @keyframes lineup { to { transform: translateY(0); } }
+  .hero-sub { max-width: 58ch; color: var(--ink-2); font-size: 16px; margin: 0 0 22px; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: 999px; padding: 11px 22px;
+    font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform .15s ease, background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .pill:active { transform: scale(.97); }
+  .pill.dark { background: var(--ink); color: var(--page); }
+  .pill.dark:hover { background: var(--series); color: #fff; }
+  .pill.outline { border-color: var(--axis); color: var(--ink); background: transparent; }
+  .pill.outline:hover { border-color: var(--ink); }
+  .livechips { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .livechip {
+    display: inline-flex; align-items: baseline; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 14px; font-size: 13.5px;
+  }
+  .livechip .sym { color: var(--ink-2); font-weight: 550; }
+  .livechip .val { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .livechip .chg { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .livechip .chg.up { color: var(--bad-text); }   /* kur artışı = TL için kötü */
+  .livechip .chg.down { color: var(--good-text); }
+  .live-upd { font-size: 12px; color: var(--muted); }
+
+  /* ---------- reveal ---------- */
+  .rv-init { opacity: 0; transform: translateY(24px); }
+  .rv-init.in {
+    opacity: 1; transform: none;
+    transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);
+    transition-delay: var(--d, 0ms);
+  }
+
+  /* ---------- bölüm başlıkları ---------- */
+  .sec { padding: 46px 4px 8px; }
+  .sec h2.sec-title { font-size: clamp(24px, 3.4vw, 32px); font-weight: 650; letter-spacing: -0.015em; margin: 10px 0 6px; }
+  .sec .sec-desc { color: var(--ink-2); max-width: 62ch; margin: 0 0 20px; }
+
+  /* ---------- banka faizleri (koyu panel) ---------- */
+  .ink-panel {
+    background: #0f1013; color: #fff;
+    border-radius: 18px; padding: 26px 24px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  @media (prefers-color-scheme: dark) { .ink-panel { background: #141517; } }
+  .ink-panel .eyebrow { color: rgba(255,255,255,0.65); }
+  .ink-panel h2 { color: #fff; }
+  .ink-panel .sec-desc { color: rgba(255,255,255,0.6); }
+  .bank-row {
+    display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px;
+    padding: 13px 6px; border-top: 1px solid rgba(255,255,255,0.09);
+  }
+  .bank-row:first-of-type { border-top: 0; }
+  .bank-name { font-weight: 600; font-size: 15px; }
+  .bank-note { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .bank-rate { font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; color: #7fb3f0; }
+  .bank-apply {
+    font: inherit; font-size: 12.5px; font-weight: 600;
+    background: rgba(255,255,255,0.1); color: #fff;
+    border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+    padding: 7px 15px; cursor: pointer;
+    transition: background-color .15s ease, transform .1s ease;
+  }
+  .bank-apply:hover { background: var(--series); border-color: var(--series); }
+  .bank-apply:active { transform: scale(.96); }
+  .bank-meta { margin-top: 14px; font-size: 12px; color: rgba(255,255,255,0.45); }
+  @media (max-width: 560px) {
+    .bank-row { grid-template-columns: 1fr auto; }
+    .bank-row .bank-apply { grid-column: 2; }
+  }
+
+  /* ---------- stopaj tablosu ---------- */
+  .stopaj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .stopaj-tile {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .stopaj-tile .tier { font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; }
+  .stopaj-tile .rate { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .stopaj-tile.fx .rate { color: var(--ink-2); }
+  .src-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+  /* ---------- rehber (SSS) ---------- */
+  .faq { border-top: 1px solid var(--grid); }
+  .faq details { border-bottom: 1px solid var(--grid); }
+  .faq summary {
+    cursor: pointer; list-style: none;
+    display: flex; justify-content: space-between; align-items: center; gap: 14px;
+    padding: 16px 4px; font-size: 15.5px; font-weight: 600;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-size: 19px; font-weight: 500; color: var(--muted); transition: transform .2s ease; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq .faq-a { padding: 0 4px 16px; color: var(--ink-2); max-width: 70ch; }
+
+  /* ---------- zengin footer ---------- */
+  .site-footer {
+    position: relative; overflow: hidden;
+    background: #0f1013; color: #fff;
+    border-radius: 18px; padding: 34px 26px 22px;
+    margin-top: 46px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  @media (prefers-color-scheme: dark) { .site-footer { background: #141517; } }
+  .site-footer .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 26px; position: relative; z-index: 1; }
+  @media (max-width: 640px) { .site-footer .cols { grid-template-columns: 1fr; } }
+  .site-footer .fbrand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 16px; margin-bottom: 8px; }
+  .site-footer .ftag { font-size: 13px; color: rgba(255,255,255,0.55); max-width: 34ch; }
+  .site-footer h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,0.4); margin: 0 0 10px; }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; }
+  .site-footer li { margin-bottom: 7px; }
+  .site-footer a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13.5px; transition: color .15s ease; }
+  .site-footer a:hover { color: #fff; }
+  .site-footer .legal {
+    position: relative; z-index: 1;
+    margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 12px; color: rgba(255,255,255,0.45); max-width: 80ch;
+  }
+  .f-water {
+    position: absolute; right: -10px; bottom: -70px;
+    font-size: 230px; font-weight: 700; line-height: 1;
+    color: rgba(255,255,255,0.04); pointer-events: none; user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .line-in { transform: none; animation: none; }
+    .rv-init { opacity: 1; transform: none; }
+  }
 
   .hrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
   header h1 { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
@@ -247,30 +426,47 @@
 
   .empty { color: var(--muted); padding: 28px 0; text-align: center; }
 
-  footer { margin-top: 26px; font-size: 12.5px; color: var(--muted); max-width: 75ch; }
-  footer ul { margin: 6px 0 0; padding-left: 18px; }
-  footer li { margin-bottom: 3px; }
+  .site-footer .legal span { display: block; margin-bottom: 4px; }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header>
-    <div class="hrow">
-      <div>
-        <h1><span class="brandmark" aria-hidden="true">₺</span><span data-i18n="title">Kırılma Noktası</span></h1>
-        <p data-i18n="intro">Dövizini TL'ye çevirip mevduat faizine yatırdığında, vade sonunda dövize geri dönüşün
-        hangi kur seviyesine kadar kârlı olduğunu hesaplar.</p>
-      </div>
-      <div class="langseg" id="langSeg" role="group" aria-label="Dil">
-        <button type="button" data-lang="tr" class="on" aria-pressed="true">TR</button>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-lang="de" aria-pressed="false">DE</button>
-      </div>
+  <header class="topbar">
+    <div class="brand"><span class="brandmark" aria-hidden="true">₺</span><span data-i18n="title">Kırılma Noktası</span></div>
+    <nav class="topnav" aria-label="Bölümler">
+      <a href="#hesaplayici" data-i18n="navCalc">Hesaplayıcı</a>
+      <a href="#faizler" data-i18n="navBanks">Banka faizleri</a>
+      <a href="#stopaj" data-i18n="navStopaj">Stopaj</a>
+      <a href="#rehber" data-i18n="navGuide">Rehber</a>
+    </nav>
+    <div class="langseg" id="langSeg" role="group" aria-label="Dil">
+      <button type="button" data-lang="tr" class="on" aria-pressed="true">TR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
     </div>
   </header>
 
-  <div class="grid">
+  <section class="hero-sec" id="top">
+    <div class="hero-water" aria-hidden="true">₺</div>
+    <p class="eyebrow" data-i18n="heroEyebrow">Yurt dışından TL mevduata yatıranlar için</p>
+    <h1>
+      <span class="line"><span class="line-in" style="--d:80ms" data-i18n="heroH1a">Dövizden TL faizine —</span></span>
+      <span class="line"><span class="line-in" style="--d:220ms" data-i18n="heroH1b">kırılma noktanı bil.</span></span>
+    </h1>
+    <p class="hero-sub" data-i18n="heroSub">Doları ya da euroyu TL mevduata yatırdığında kazandığın faiz ile kaybettiğin kur arasındaki başabaş noktasını hesapla; güncel banka faizlerini ve stopaj oranlarını tek yerden gör.</p>
+    <div class="hero-ctas">
+      <a class="pill dark" href="#hesaplayici" data-i18n="heroCta1">Hesapla</a>
+      <a class="pill outline" href="#faizler" data-i18n="heroCta2">Banka faizleri</a>
+    </div>
+    <div class="livechips" id="liveChips">
+      <span class="livechip"><span class="sym">1 $</span><span class="val" id="liveUsd">—</span><span class="chg" id="liveUsdChg"></span></span>
+      <span class="livechip"><span class="sym">1 €</span><span class="val" id="liveEur">—</span><span class="chg" id="liveEurChg"></span></span>
+      <span class="live-upd" id="liveUpd"></span>
+    </div>
+  </section>
+
+  <div class="grid" id="hesaplayici">
 
     <!-- ============ INPUTS ============ -->
     <section class="card" id="inputsCard" aria-label="Girdiler">
@@ -315,7 +511,7 @@
 
       <div class="field">
         <label for="stopaj" data-i18n="stopajLabel">Stopaj (%)</label>
-        <input type="text" id="stopaj" inputmode="decimal" value="15">
+        <input type="text" id="stopaj" inputmode="decimal" value="17,5">
         <div class="hint" id="stopajHint">Vadeye göre önerilen: %15 — güncel oranı bankandan teyit et.</div>
       </div>
 
@@ -410,14 +606,76 @@
     </section>
   </div>
 
-  <footer>
-    <span data-i18n="footTitle">Varsayımlar ve notlar:</span>
-    <ul>
-      <li data-i18n="foot1">Faiz basit yöntemle işler: brüt faiz × (gün ÷ 365). Stopaj yalnızca faiz getirisinden kesilir.</li>
-      <li data-i18n="foot2">Kur alım–satım makası, havale/masraf ve vergi istisnaları hesaba katılmaz; bireysel mevduatta kur kazancı vergisiz varsayılır.</li>
-      <li data-i18n="foot3">Stopaj oranları dönemsel kararnamelerle değişir — güncel oranı bankandan teyit et.</li>
-      <li data-i18n="foot4">Bu araç bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.</li>
-    </ul>
+  <!-- ============ BANKA FAİZLERİ ============ -->
+  <section class="sec" id="faizler">
+    <div class="ink-panel rv-init">
+      <p class="eyebrow" data-i18n="banksEyebrow">Güncel piyasa</p>
+      <h2 class="sec-title" data-i18n="banksTitle">Banka mevduat faizleri</h2>
+      <p class="sec-desc" data-i18n="banksDesc">32 gün vadeli TL mevduat için bankaların ilan ettiği yıllık brüt oranlar. Bir oranı seç, hesaplayıcıya tek tıkla uygula.</p>
+      <div id="bankRows"></div>
+      <p class="bank-meta" id="bankMeta"></p>
+    </div>
+  </section>
+
+  <!-- ============ STOPAJ ============ -->
+  <section class="sec" id="stopaj">
+    <p class="eyebrow" data-i18n="stopajEyebrow">Vergi</p>
+    <h2 class="sec-title" data-i18n="stopajTitle">Güncel stopaj oranları</h2>
+    <p class="sec-desc" data-i18n="stopajDesc">TL vadeli mevduat faizinden kesilen stopaj, vadeye göre değişir. Hesaplayıcı seçtiğin vadeye göre doğru oranı otomatik önerir.</p>
+    <div class="stopaj-grid rv-init">
+      <div class="stopaj-tile"><div class="tier" data-i18n="stTier1">Vadesiz ve 6 aya kadar</div><div class="rate" id="stR1">%17,5</div></div>
+      <div class="stopaj-tile"><div class="tier" data-i18n="stTier2">6 ay – 1 yıl</div><div class="rate" id="stR2">%15</div></div>
+      <div class="stopaj-tile"><div class="tier" data-i18n="stTier3">1 yıldan uzun</div><div class="rate" id="stR3">%10</div></div>
+      <div class="stopaj-tile fx"><div class="tier" data-i18n="stFx">Döviz mevduatı (tüm vadeler)</div><div class="rate" id="stR4">%25</div></div>
+    </div>
+    <p class="src-note" data-i18n="stSrc">Kaynak: 9 Temmuz 2025 tarihli Cumhurbaşkanı Kararı; banka sayfalarından teyitli (Ağustos 2026). Oranlar kararnameyle değişebilir.</p>
+  </section>
+
+  <!-- ============ REHBER ============ -->
+  <section class="sec" id="rehber">
+    <p class="eyebrow" data-i18n="guideEyebrow">Rehber</p>
+    <h2 class="sec-title" data-i18n="guideTitle">Yurt dışından yatıranların soruları</h2>
+    <p class="sec-desc" data-i18n="guideDesc">Hesap açmaktan vergiye, para transferinden kampanya tuzaklarına — en sık sorulanlar.</p>
+    <div class="faq rv-init">
+      <details><summary data-i18n="g1q">Yurt dışında yaşarken Türkiye'de mevduat hesabı açabilir miyim?</summary><p class="faq-a" data-i18n="g1a">Evet. Çoğu banka için Türkiye'de bir kez şubeye gitmek ya da bazı bankalarda görüntülü görüşmeyle uzaktan müşteri olmak yeterli. Vergi kimlik numarasıyla T.C. vatandaşı olmayanlar da hesap açabiliyor.</p></details>
+      <details><summary data-i18n="g2q">Parayı Türkiye'ye nasıl gönderirim?</summary><p class="faq-a" data-i18n="g2a">SWIFT havalesi ya da Wise benzeri transfer servisleriyle döviz gönderebilirsin; toplam maliyet (ücret + kur farkı) genelde %0,5–2 arasındadır. Dövizi Türkiye'de bozdurmak çoğu zaman daha iyi kur verir.</p></details>
+      <details><summary data-i18n="g3q">Stopaj dışında vergi ödeyecek miyim?</summary><p class="faq-a" data-i18n="g3a">Yurt dışında yerleşik (dar mükellef) bireyler için mevduat faizindeki stopaj Türkiye'de nihai vergidir; ayrıca beyanname gerekmez. Yaşadığın ülkenin kendi vergi kuralları ayrıca geçerli olabilir.</p></details>
+      <details><summary data-i18n="g4q">Kur riski tam olarak nedir?</summary><p class="faq-a" data-i18n="g4a">TL faizi kazanırken TL değer kaybederse, dövize dönüşte kazancın erir. Bu sitenin hesapladığı kırılma noktası, faiz kazancı ile kur kaybının başa baş geldiği kurdur — vade sonunda kur bunun altındaysa kârdasın.</p></details>
+      <details><summary data-i18n="g5q">Faiz kampanyalarında nelere dikkat etmeliyim?</summary><p class="faq-a" data-i18n="g5a">"Hoş geldin" oranları çoğu zaman sınırlı gün, sınırlı tutar ve yeni müşteri şartıyla verilir; süre bitince faiz belirgin düşer. Oranın kaç gün ve hangi tutara kadar geçerli olduğunu mutlaka kontrol et.</p></details>
+      <details><summary data-i18n="g6q">Kur korumalı mevduat (KKM) hâlâ var mı?</summary><p class="faq-a" data-i18n="g6a">KKM yeni açılışlara kapatıldı. Bugün temel seçenekler klasik TL vadeli mevduat, döviz mevduatı ve katılım hesapları; bu site TL mevduat + dövize dönüş senaryosunu hesaplar.</p></details>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="f-water" aria-hidden="true">₺</div>
+    <div class="cols">
+      <div>
+        <div class="fbrand"><span class="brandmark" aria-hidden="true">₺</span><span data-i18n="title">Kırılma Noktası</span></div>
+        <p class="ftag" data-i18n="footTag">Yurt dışından TL mevduata yatıranlar için başabaş hesaplayıcı, güncel faiz ve stopaj bilgisi.</p>
+      </div>
+      <div>
+        <h3 data-i18n="footLinks">Bölümler</h3>
+        <ul>
+          <li><a href="#hesaplayici" data-i18n="navCalc">Hesaplayıcı</a></li>
+          <li><a href="#faizler" data-i18n="navBanks">Banka faizleri</a></li>
+          <li><a href="#stopaj" data-i18n="navStopaj">Stopaj</a></li>
+          <li><a href="#rehber" data-i18n="navGuide">Rehber</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 data-i18n="footSrcTitle">Kaynaklar</h3>
+        <ul>
+          <li><a href="https://finans.truncgil.com" rel="noopener" target="_blank">Truncgil Finans</a></li>
+          <li><a href="https://www.hesapkurdu.com/mevduat" rel="noopener" target="_blank">Hesapkurdu — mevduat</a></li>
+          <li><a href="https://www.yapikredi.com.tr/bireysel-bankacilik/mevduat-urunleri/mevduat-stopaj-oranlari" rel="noopener" target="_blank" data-i18n="footSrcStopaj">Stopaj oranları (Yapı Kredi)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span data-i18n="foot1">Faiz basit yöntemle işler: brüt faiz × (gün ÷ 365). Stopaj yalnızca faiz getirisinden kesilir.</span>
+      <span data-i18n="foot2">Kur alım–satım makası, havale/masraf ve vergi istisnaları hesaba katılmaz; bireysel mevduatta kur kazancı vergisiz varsayılır.</span>
+      <span data-i18n="foot4">Bu araç bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.</span>
+    </div>
   </footer>
 
 </div>
@@ -496,6 +754,45 @@
       foot2: "Kur alım–satım makası, havale/masraf ve vergi istisnaları hesaba katılmaz; bireysel mevduatta kur kazancı vergisiz varsayılır.",
       foot3: "Stopaj oranları dönemsel kararnamelerle değişir — güncel oranı bankandan teyit et.",
       foot4: "Bu araç bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.",
+      navCalc: "Hesaplayıcı", navBanks: "Banka faizleri", navStopaj: "Stopaj", navGuide: "Rehber",
+      heroEyebrow: "Yurt dışından TL mevduata yatıranlar için",
+      heroH1a: "Dövizden TL faizine —",
+      heroH1b: "kırılma noktanı bil.",
+      heroSub: "Doları ya da euroyu TL mevduata yatırdığında kazandığın faiz ile kaybettiğin kur arasındaki başabaş noktasını hesapla; güncel banka faizlerini ve stopaj oranlarını tek yerden gör.",
+      heroCta1: "Hesapla", heroCta2: "Banka faizleri",
+      liveUpd: "Canlı piyasa — {t}",
+      banksEyebrow: "Güncel piyasa",
+      banksTitle: "Banka mevduat faizleri",
+      banksDesc: "32 gün vadeli TL mevduat için bankaların ilan ettiği yıllık brüt oranlar. Bir oranı seç, hesaplayıcıya tek tıkla uygula.",
+      banksApply: "Uygula",
+      bankNoteNew: "Yeni müşteri kampanyası",
+      bankNoteNewLimit: "Yeni müşteri, 10 milyon TL'ye kadar",
+      banksMeta: "{date} itibarıyla, kaynak: hesapkurdu.com. Oranlar ve kampanya şartları (gün/tutar sınırı) bankadan teyit edilmeli.",
+      stopajEyebrow: "Vergi",
+      stopajTitle: "Güncel stopaj oranları",
+      stopajDesc: "TL vadeli mevduat faizinden kesilen stopaj, vadeye göre değişir. Hesaplayıcı seçtiğin vadeye göre doğru oranı otomatik önerir.",
+      stTier1: "Vadesiz ve 6 aya kadar", stTier2: "6 ay – 1 yıl", stTier3: "1 yıldan uzun",
+      stFx: "Döviz mevduatı (tüm vadeler)",
+      stSrc: "Kaynak: 9 Temmuz 2025 tarihli Cumhurbaşkanı Kararı; banka sayfalarından teyitli (Ağustos 2026). Oranlar kararnameyle değişebilir.",
+      guideEyebrow: "Rehber",
+      guideTitle: "Yurt dışından yatıranların soruları",
+      guideDesc: "Hesap açmaktan vergiye, para transferinden kampanya tuzaklarına — en sık sorulanlar.",
+      g1q: "Yurt dışında yaşarken Türkiye'de mevduat hesabı açabilir miyim?",
+      g1a: "Evet. Çoğu banka için Türkiye'de bir kez şubeye gitmek ya da bazı bankalarda görüntülü görüşmeyle uzaktan müşteri olmak yeterli. Vergi kimlik numarasıyla T.C. vatandaşı olmayanlar da hesap açabiliyor.",
+      g2q: "Parayı Türkiye'ye nasıl gönderirim?",
+      g2a: "SWIFT havalesi ya da Wise benzeri transfer servisleriyle döviz gönderebilirsin; toplam maliyet (ücret + kur farkı) genelde %0,5–2 arasındadır. Dövizi Türkiye'de bozdurmak çoğu zaman daha iyi kur verir.",
+      g3q: "Stopaj dışında vergi ödeyecek miyim?",
+      g3a: "Yurt dışında yerleşik (dar mükellef) bireyler için mevduat faizindeki stopaj Türkiye'de nihai vergidir; ayrıca beyanname gerekmez. Yaşadığın ülkenin kendi vergi kuralları ayrıca geçerli olabilir.",
+      g4q: "Kur riski tam olarak nedir?",
+      g4a: "TL faizi kazanırken TL değer kaybederse, dövize dönüşte kazancın erir. Bu sitenin hesapladığı kırılma noktası, faiz kazancı ile kur kaybının başa baş geldiği kurdur — vade sonunda kur bunun altındaysa kârdasın.",
+      g5q: "Faiz kampanyalarında nelere dikkat etmeliyim?",
+      g5a: "\"Hoş geldin\" oranları çoğu zaman sınırlı gün, sınırlı tutar ve yeni müşteri şartıyla verilir; süre bitince faiz belirgin düşer. Oranın kaç gün ve hangi tutara kadar geçerli olduğunu mutlaka kontrol et.",
+      g6q: "Kur korumalı mevduat (KKM) hâlâ var mı?",
+      g6a: "KKM yeni açılışlara kapatıldı. Bugün temel seçenekler klasik TL vadeli mevduat, döviz mevduatı ve katılım hesapları; bu site TL mevduat + dövize dönüş senaryosunu hesaplar.",
+      footTag: "Yurt dışından TL mevduata yatıranlar için başabaş hesaplayıcı, güncel faiz ve stopaj bilgisi.",
+      footLinks: "Bölümler",
+      footSrcTitle: "Kaynaklar",
+      footSrcStopaj: "Stopaj oranları (Yapı Kredi)",
     },
     en: {
       _locale: "en-US",
@@ -564,6 +861,45 @@
       foot2: "FX spread, transfer fees and tax exemptions are not modeled; FX gains on personal deposits are assumed tax-free.",
       foot3: "Withholding tax rates change by decree — confirm the current rate with your bank.",
       foot4: "For information only; not investment advice.",
+      navCalc: "Calculator", navBanks: "Bank rates", navStopaj: "Tax", navGuide: "Guide",
+      heroEyebrow: "For people abroad investing in TRY deposits",
+      heroH1a: "From FX to TRY interest —",
+      heroH1b: "know your breakpoint.",
+      heroSub: "Calculate the break-even between the interest you earn and the lira you lose when putting dollars or euros into a Turkish deposit — with live bank rates and current withholding tax in one place.",
+      heroCta1: "Calculate", heroCta2: "Bank rates",
+      liveUpd: "Live market — {t}",
+      banksEyebrow: "Market today",
+      banksTitle: "Bank deposit rates",
+      banksDesc: "Advertised gross annual rates for 32-day TRY deposits. Pick a rate and apply it to the calculator in one click.",
+      banksApply: "Apply",
+      bankNoteNew: "New-customer campaign",
+      bankNoteNewLimit: "New customers, up to 10 million TRY",
+      banksMeta: "As of {date}, source: hesapkurdu.com. Verify rates and campaign terms (day/amount limits) with the bank.",
+      stopajEyebrow: "Tax",
+      stopajTitle: "Current withholding tax",
+      stopajDesc: "The withholding tax on TRY deposit interest depends on the term. The calculator suggests the right rate automatically for your term.",
+      stTier1: "Demand & up to 6 months", stTier2: "6 months – 1 year", stTier3: "Over 1 year",
+      stFx: "FX deposits (all terms)",
+      stSrc: "Source: Presidential Decree of 9 July 2025; verified against bank pages (August 2026). Rates can change by decree.",
+      guideEyebrow: "Guide",
+      guideTitle: "Questions from investors abroad",
+      guideDesc: "From opening an account to taxes, transfers and campaign traps — the most common questions.",
+      g1q: "Can I open a Turkish deposit account while living abroad?",
+      g1a: "Yes. Most banks require one branch visit in Türkiye, and some support fully remote onboarding via video call. With a Turkish tax number, non-citizens can open accounts too.",
+      g2q: "How do I send money to Türkiye?",
+      g2a: "Use a SWIFT transfer or a service like Wise; the total cost (fees + FX margin) is usually 0.5–2%. Converting your FX inside Türkiye usually gets a better rate.",
+      g3q: "Will I pay any tax beyond the withholding?",
+      g3a: "For non-resident individuals, the withholding tax on deposit interest is final in Türkiye — no tax return needed there. Your country of residence may tax the income under its own rules.",
+      g4q: "What exactly is the FX risk?",
+      g4a: "While you earn TRY interest, the lira may depreciate and erode your gain when you convert back. The breakpoint this site calculates is the rate where interest earned and FX lost cancel out — below it at maturity, you profit.",
+      g5q: "What should I watch for in rate campaigns?",
+      g5a: "\"Welcome\" rates usually apply for limited days, limited amounts and new customers only; after the period the rate drops sharply. Always check how long and up to what amount the rate applies.",
+      g6q: "Does FX-protected deposit (KKM) still exist?",
+      g6a: "KKM is closed to new accounts. Today the main options are classic TRY time deposits, FX deposits and participation accounts; this site models the TRY deposit + convert-back scenario.",
+      footTag: "Break-even calculator, live rates and tax info for people investing in TRY deposits from abroad.",
+      footLinks: "Sections",
+      footSrcTitle: "Sources",
+      footSrcStopaj: "Withholding tax rates (Yapı Kredi)",
     },
     de: {
       _locale: "de-DE",
@@ -632,6 +968,45 @@
       foot2: "Spread, Überweisungsgebühren und Steuerausnahmen sind nicht berücksichtigt; Währungsgewinne von Privatanlegern werden als steuerfrei angenommen.",
       foot3: "Quellensteuersätze ändern sich per Erlass — aktuellen Satz bei der Bank prüfen.",
       foot4: "Nur zur Information; keine Anlageberatung.",
+      navCalc: "Rechner", navBanks: "Bankzinsen", navStopaj: "Steuer", navGuide: "Ratgeber",
+      heroEyebrow: "Für Menschen im Ausland, die in TRY-Festgeld anlegen",
+      heroH1a: "Von Devisen zu TRY-Zinsen —",
+      heroH1b: "kenne deinen Break-even.",
+      heroSub: "Berechne den Punkt, an dem sich Zinsgewinn und Lira-Abwertung ausgleichen, wenn du Dollar oder Euro in türkisches Festgeld anlegst — mit aktuellen Bankzinsen und Quellensteuer an einem Ort.",
+      heroCta1: "Berechnen", heroCta2: "Bankzinsen",
+      liveUpd: "Live-Markt — {t}",
+      banksEyebrow: "Markt heute",
+      banksTitle: "Festgeldzinsen der Banken",
+      banksDesc: "Ausgeschriebene Brutto-Jahreszinsen für 32-Tage-TRY-Festgeld. Wähle einen Satz und übernimm ihn mit einem Klick in den Rechner.",
+      banksApply: "Übernehmen",
+      bankNoteNew: "Neukunden-Aktion",
+      bankNoteNewLimit: "Neukunden, bis 10 Mio. TRY",
+      banksMeta: "Stand {date}, Quelle: hesapkurdu.com. Sätze und Aktionsbedingungen (Tage-/Betragsgrenzen) bei der Bank prüfen.",
+      stopajEyebrow: "Steuer",
+      stopajTitle: "Aktuelle Quellensteuer",
+      stopajDesc: "Die Quellensteuer auf TRY-Festgeldzinsen hängt von der Laufzeit ab. Der Rechner schlägt den passenden Satz automatisch vor.",
+      stTier1: "Täglich fällig & bis 6 Monate", stTier2: "6 Monate – 1 Jahr", stTier3: "Über 1 Jahr",
+      stFx: "Devisenkonten (alle Laufzeiten)",
+      stSrc: "Quelle: Präsidialerlass vom 9. Juli 2025; gegen Bankseiten geprüft (August 2026). Sätze können sich per Erlass ändern.",
+      guideEyebrow: "Ratgeber",
+      guideTitle: "Fragen von Anlegern im Ausland",
+      guideDesc: "Von der Kontoeröffnung über Steuern bis zu Überweisungen und Aktionsfallen — die häufigsten Fragen.",
+      g1q: "Kann ich vom Ausland aus ein Festgeldkonto in der Türkei eröffnen?",
+      g1a: "Ja. Bei den meisten Banken reicht ein einmaliger Filialbesuch in der Türkei; einige bieten die Eröffnung komplett per Videoanruf an. Mit türkischer Steuernummer können auch Nicht-Staatsbürger Konten eröffnen.",
+      g2q: "Wie schicke ich Geld in die Türkei?",
+      g2a: "Per SWIFT-Überweisung oder Diensten wie Wise; die Gesamtkosten (Gebühren + Kursaufschlag) liegen meist bei 0,5–2 %. Devisen in der Türkei zu tauschen bringt meist den besseren Kurs.",
+      g3q: "Zahle ich außer der Quellensteuer weitere Steuern?",
+      g3a: "Für im Ausland ansässige Personen ist die Quellensteuer auf Zinsen in der Türkei abgeltend — keine Steuererklärung dort nötig. Dein Wohnsitzland kann die Erträge nach eigenen Regeln besteuern.",
+      g4q: "Was genau ist das Währungsrisiko?",
+      g4a: "Während du TRY-Zinsen verdienst, kann die Lira abwerten und deinen Gewinn beim Rücktausch aufzehren. Der hier berechnete Break-even ist der Kurs, an dem sich beide Effekte ausgleichen — liegt der Kurs am Ende darunter, machst du Gewinn.",
+      g5q: "Worauf muss ich bei Zinsaktionen achten?",
+      g5a: "\"Willkommens\"-Zinsen gelten meist nur für begrenzte Tage, begrenzte Beträge und Neukunden; danach fällt der Satz deutlich. Prüfe immer, wie lange und bis zu welchem Betrag der Satz gilt.",
+      g6q: "Gibt es das kursgesicherte Festgeld (KKM) noch?",
+      g6a: "KKM ist für Neuanlagen geschlossen. Heute sind die Hauptoptionen klassisches TRY-Festgeld, Devisenkonten und Beteiligungskonten; diese Seite modelliert TRY-Festgeld + Rücktausch.",
+      footTag: "Break-even-Rechner, Live-Kurse und Steuerinfos für Anleger, die aus dem Ausland in TRY-Festgeld investieren.",
+      footLinks: "Bereiche",
+      footSrcTitle: "Quellen",
+      footSrcStopaj: "Quellensteuersätze (Yapı Kredi)",
     },
   };
 
@@ -660,7 +1035,23 @@
   const SYM = { USD: "$", EUR: "€" };
   let rateGen = 0, rateInflight = 0; // bayat kur yanıtlarını düşürmek için
   let lastNote = { key: "kurNoteDefault", params: null }; // dil değişince notu yeniden yazmak için
-  let nf2, nf0;
+  let nf2, nf0, nfP;
+
+  /* banka faizleri — elle güncellenen veri (kaynak + tarih aşağıda gösterilir) */
+  const BANKS = {
+    asOf: "17.08.2026", vade: 32,
+    rows: [
+      { name: "Odeabank", rate: 46.0 },
+      { name: "Alternatif Bank", rate: 46.0 },
+      { name: "Türkiye Finans", rate: 46.0 },
+      { name: "ON Dijital", rate: 45.5, note: "new" },
+      { name: "DenizBank", rate: 45.0 },
+      { name: "Şekerbank", rate: 45.0 },
+      { name: "ING", rate: 44.0 },
+      { name: "TEB", rate: 44.0 },
+      { name: "QNB", rate: 43.5, note: "newLimit" },
+    ],
+  };
 
   function t(key, params) {
     let s = (STR[state.lang] && STR[state.lang][key]) || STR.tr[key] || key;
@@ -672,6 +1063,7 @@
     const loc = STR[state.lang]._locale;
     nf2 = new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     nf0 = new Intl.NumberFormat(loc, { maximumFractionDigits: 0 });
+    nfP = new Intl.NumberFormat(loc, { maximumFractionDigits: 1 });
   }
 
   function renderNote() {
@@ -728,7 +1120,71 @@
     updateSymbols();
     syncVadeHint();
     renderNote();
+    renderBanks();
+    renderLiveChips();
+    const stopajTiers = [17.5, 15, 10, 25];
+    stopajTiers.forEach((v, i) => { const el = $("stR" + (i + 1)); if (el) el.textContent = pctStr(nfP.format(v), ""); });
     render();
+  }
+
+  /* =================== banka faizleri & canlı çipler =================== */
+
+  function renderBanks() {
+    const wrap = $("bankRows");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    for (const b of BANKS.rows) {
+      const row = document.createElement("div");
+      row.className = "bank-row";
+      const noteTxt = b.note === "new" ? t("bankNoteNew") : b.note === "newLimit" ? t("bankNoteNewLimit") : "";
+      row.innerHTML =
+        `<div><div class="bank-name">${b.name}</div>${noteTxt ? `<div class="bank-note">${noteTxt}</div>` : ""}</div>` +
+        `<div class="bank-rate">${pctStr(nfP.format(b.rate), "")}</div>` +
+        `<button type="button" class="bank-apply" data-rate="${b.rate}">${t("banksApply")}</button>`;
+      wrap.appendChild(row);
+    }
+    $("bankMeta").textContent = t("banksMeta", { date: BANKS.asOf });
+  }
+
+  $("bankRows").addEventListener("click", (e) => {
+    const b = e.target.closest(".bank-apply");
+    if (!b) return;
+    els.faiz.value = nfP.format(parseFloat(b.dataset.rate));
+    els.vade.value = String(BANKS.vade);
+    syncVade();
+    saveInputs();
+    render();
+    document.getElementById("hesaplayici").scrollIntoView({ behavior: "smooth" });
+  });
+
+  let liveData = null;
+  function renderLiveChips() {
+    if (!liveData) return;
+    $("liveUsd").textContent = nf2.format(liveData.usd) + " ₺";
+    $("liveEur").textContent = nf2.format(liveData.eur) + " ₺";
+    const setChg = (id, v) => {
+      const el = $(id);
+      if (!Number.isFinite(v)) { el.textContent = ""; el.className = "chg"; return; }
+      el.textContent = pctStr(nf2.format(Math.abs(v)), v > 0 ? "+" : v < 0 ? "−" : "");
+      el.className = "chg " + (v > 0 ? "up" : v < 0 ? "down" : "");
+    };
+    setChg("liveUsdChg", liveData.usdChg);
+    setChg("liveEurChg", liveData.eurChg);
+    $("liveUpd").textContent = liveData.upd ? t("liveUpd", { t: liveData.upd }) : "";
+  }
+  async function updateLiveChips() {
+    try {
+      const r = await fetch("https://finans.truncgil.com/v4/today.json");
+      if (!r.ok) return;
+      const j = await r.json();
+      const mid = (o) => (parseFloat(o.Buying) + parseFloat(o.Selling)) / 2;
+      liveData = {
+        usd: mid(j.USD), usdChg: parseFloat(j.USD.Change),
+        eur: mid(j.EUR), eurChg: parseFloat(j.EUR.Change),
+        upd: (j.Update_Date || "").slice(11, 16),
+      };
+      renderLiveChips();
+    } catch (_) { /* çipler "—" kalır */ }
   }
 
   function updateSymbols() {
@@ -822,7 +1278,8 @@
     } catch (_) { /* bozuk kayıt yok sayılır */ }
   }
 
-  function suggestedStopaj(days) { return days <= 184 ? 15 : days <= 366 ? 12 : 10; }
+  /* 9 Temmuz 2025 kararnamesi: ≤6 ay %17,5 — ≤1 yıl %15 — >1 yıl %10 */
+  function suggestedStopaj(days) { return days <= 184 ? 17.5 : days <= 366 ? 15 : 10; }
 
   function calc(inp) {
     const { amount, r0, rate, days, stopaj, fx, g } = inp;
@@ -886,7 +1343,7 @@
     /* getiri dökümü */
     els.breakdownCard.hidden = false;
     els.bdGross.textContent = fmtTL(c.grossInt);
-    els.bdTaxLabel.textContent = t("bdTax", { p: pctStr(nf0.format(inp.stopaj), "") });
+    els.bdTaxLabel.textContent = t("bdTax", { p: pctStr(nfP.format(inp.stopaj), "") });
     els.bdTax.textContent = "−" + fmtTL(c.grossInt - c.netInt);
     els.bdNet.textContent = fmtTL(c.netInt);
     els.bdTotal.textContent = fmtTL(c.T1);
@@ -1188,11 +1645,11 @@
     render();
   });
 
-  let lastStopajP = 15;
+  let lastStopajP = 17.5;
   function syncVadeHint() {
     const days = parseNum(els.vade.value);
     if (Number.isFinite(days) && days > 0) lastStopajP = suggestedStopaj(days);
-    els.stopajHint.textContent = t("stopajHint", { p: lastStopajP });
+    els.stopajHint.textContent = t("stopajHint", { p: nfP.format(lastStopajP) });
   }
 
   function syncVade() {
@@ -1204,7 +1661,7 @@
     }
     if (Number.isFinite(days) && days > 0) {
       syncVadeHint();
-      if (!state.stopajTouched) els.stopaj.value = String(suggestedStopaj(days));
+      if (!state.stopajTouched) els.stopaj.value = nfP.format(suggestedStopaj(days));
     }
   }
 
@@ -1240,10 +1697,24 @@
   /* =================== ilk açılış =================== */
 
   restoreInputs();
-  syncVade();
   state.lang = detectLang();
+  makeFormatters();
+  syncVade();
   applyLang(); // render() da çağırır
   if (!els.kur.value.trim()) fetchRate(true);
+  updateLiveChips();
+
+  /* kaydırmayla açılan bölümler */
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    }, { threshold: 0.12 });
+    for (const el of document.querySelectorAll(".rv-init")) io.observe(el);
+    // sigorta: gözlemci hiç ateşlemezse içerik gizli kalmasın
+    setTimeout(() => { for (const el of document.querySelectorAll(".rv-init:not(.in)")) el.classList.add("in"); }, 3000);
+  } else {
+    for (const el of document.querySelectorAll(".rv-init")) el.classList.add("in");
+  }
 
   /* PWA: yalnızca http(s) üzerinden servis edilirken service worker kaydet */
   if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname))) {
