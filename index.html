@@ -62,7 +62,13 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
 
   .hrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
-  header h1 { font-size: 24px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
+  header h1 { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .brandmark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--series); color: #fff;
+    font-size: 18px; font-weight: 700; flex-shrink: 0;
+  }
   header p  { margin: 0; color: var(--ink-2); max-width: 60ch; }
   .langseg { display: flex; gap: 4px; flex-shrink: 0; }
   .langseg button {
@@ -84,6 +90,16 @@
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 20px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
+  }
+
+  /* basılma / geçiş geri bildirimi (150ms, reduced-motion'a saygılı) */
+  .seg button, .chips button, .btn, .langseg button {
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+  }
+  .seg button:active, .chips button:active, .btn:active, .langseg button:active { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
   }
 
   /* ---------- inputs ---------- */
@@ -159,6 +175,8 @@
   /* ---------- results ---------- */
   .results { display: grid; gap: 20px; }
 
+  .hero { position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; top: 0; left: 0; bottom: 0; width: 4px; background: var(--series); }
   .hero .label { font-size: 13px; color: var(--ink-2); margin-bottom: 2px; }
   .hero .value { font-size: 46px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
   .hero .sub   { font-size: 14px; color: var(--ink-2); margin-top: 6px; max-width: 55ch; }
@@ -177,10 +195,28 @@
   .tile .value.pos { color: var(--good-text); }
   .tile .value.neg { color: var(--bad-text); }
 
+  .breakdown h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  .bd-row {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 7px 0; border-bottom: 1px solid var(--grid);
+    font-size: 13.5px; color: var(--ink-2);
+  }
+  .bd-row span:last-child { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 550; }
+  .bd-row.total { border-bottom: 0; font-weight: 600; color: var(--ink); }
+  .bd-row.total span:last-child { font-size: 16px; }
+  .bd-mini {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .bd-mini .label { font-size: 12px; color: var(--ink-2); margin-bottom: 2px; }
+  .bd-mini .value { font-size: 15.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (max-width: 480px) { .bd-mini { grid-template-columns: 1fr 1fr; } }
+
   .chart-card h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
   .chart-card .desc { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
   .chart-wrap { position: relative; }
-  .chart-wrap svg { display: block; width: 100%; height: auto; }
+  .chart-wrap svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .chart-hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
   .tooltip {
     position: absolute;
     pointer-events: none;
@@ -222,7 +258,7 @@
   <header>
     <div class="hrow">
       <div>
-        <h1 data-i18n="title">Kırılma Noktası</h1>
+        <h1><span class="brandmark" aria-hidden="true">₺</span><span data-i18n="title">Kırılma Noktası</span></h1>
         <p data-i18n="intro">Dövizini TL'ye çevirip mevduat faizine yatırdığında, vade sonunda dövize geri dönüşün
         hangi kur seviyesine kadar kârlı olduğunu hesaplar.</p>
       </div>
@@ -336,6 +372,21 @@
         </div>
       </div>
 
+      <div class="card breakdown" id="breakdownCard" hidden>
+        <h2 data-i18n="bdTitle">Getiri dökümü</h2>
+        <div class="bd-rows">
+          <div class="bd-row"><span data-i18n="bdGross">Brüt faiz</span><span id="bdGross">—</span></div>
+          <div class="bd-row"><span id="bdTaxLabel">Stopaj kesintisi (%15)</span><span id="bdTax">—</span></div>
+          <div class="bd-row"><span data-i18n="bdNet">Net faiz</span><span id="bdNet">—</span></div>
+          <div class="bd-row total"><span data-i18n="bdTotal">Vade sonu toplam</span><span id="bdTotal">—</span></div>
+        </div>
+        <div class="bd-mini">
+          <div><div class="label" data-i18n="bdDaily">Günlük net</div><div class="value" id="bdDaily">—</div></div>
+          <div><div class="label" data-i18n="bdMonthly">Aylık net (30 gün)</div><div class="value" id="bdMonthly">—</div></div>
+          <div><div class="label" data-i18n="bdYearly">Yıllık net</div><div class="value" id="bdYearly">—</div></div>
+        </div>
+      </div>
+
       <div class="card chart-card">
         <h2 data-i18n="chartTitle">Vade sonu kuruna göre getiri</h2>
         <p class="desc" data-i18n="chartDesc">Döviz cinsinden net kazanç / kayıp — başabaş noktasının solunda kâr, sağında zarar (kur makası ve masraflar hariç).</p>
@@ -344,6 +395,7 @@
           <svg id="chart" role="img" aria-label="Vade sonu kuruna göre döviz cinsinden getiri grafiği"></svg>
           <div class="tooltip" id="tooltip"></div>
         </div>
+        <p class="chart-hint" data-i18n="chartHint">İpucu: grafiğe tıklayıp sürükleyerek senaryo kurunu değiştirebilirsin.</p>
         <details class="tableview">
           <summary data-i18n="tableSummary">Tablo görünümü</summary>
           <table id="dataTable">
@@ -416,8 +468,17 @@
       tileExpSub: "Yıllık {p} kur artışı varsayımı",
       tileProfit: "Senaryo sonucu",
       tileProfitSub: "Dövizde kalmaya göre {p}",
+      bdTitle: "Getiri dökümü",
+      bdGross: "Brüt faiz",
+      bdTax: "Stopaj kesintisi ({p})",
+      bdNet: "Net faiz",
+      bdTotal: "Vade sonu toplam",
+      bdDaily: "Günlük net",
+      bdMonthly: "Aylık net (30 gün)",
+      bdYearly: "Yıllık net",
       chartTitle: "Vade sonu kuruna göre getiri",
       chartDesc: "Döviz cinsinden net kazanç / kayıp — başabaş noktasının solunda kâr, sağında zarar (kur makası ve masraflar hariç).",
+      chartHint: "İpucu: grafiğe tıklayıp sürükleyerek senaryo kurunu değiştirebilirsin.",
       chartEmpty: "Grafik için girdileri tamamla.",
       chartAria: "Vade sonu kuruna göre döviz cinsinden getiri grafiği",
       axisLabel: "Vade sonu kuru (1 {sym} = ? ₺)",
@@ -475,8 +536,17 @@
       tileExpSub: "Assuming {p} annual FX increase",
       tileProfit: "Scenario result",
       tileProfitSub: "vs. staying in FX: {p}",
+      bdTitle: "Earnings breakdown",
+      bdGross: "Gross interest",
+      bdTax: "Withholding tax ({p})",
+      bdNet: "Net interest",
+      bdTotal: "Total at maturity",
+      bdDaily: "Daily net",
+      bdMonthly: "Monthly net (30 days)",
+      bdYearly: "Annual net",
       chartTitle: "Return by rate at maturity",
       chartDesc: "Net gain/loss in FX terms — profit left of break-even, loss to the right (excluding FX spread and fees).",
+      chartHint: "Tip: click and drag on the chart to change the scenario rate.",
       chartEmpty: "Complete the inputs to see the chart.",
       chartAria: "Chart of FX-denominated return by exchange rate at maturity",
       axisLabel: "Rate at maturity (1 {sym} = ? ₺)",
@@ -534,8 +604,17 @@
       tileExpSub: "Annahme: {p} Kursanstieg p.a.",
       tileProfit: "Szenario-Ergebnis",
       tileProfitSub: "ggü. Verbleib in Devisen: {p}",
+      bdTitle: "Ertragsübersicht",
+      bdGross: "Bruttozinsen",
+      bdTax: "Quellensteuer ({p})",
+      bdNet: "Nettozinsen",
+      bdTotal: "Gesamt am Laufzeitende",
+      bdDaily: "Täglich netto",
+      bdMonthly: "Monatlich netto (30 Tage)",
+      bdYearly: "Jährlich netto",
       chartTitle: "Rendite nach Kurs am Laufzeitende",
       chartDesc: "Nettogewinn/-verlust in Devisen — links vom Break-even-Punkt Gewinn, rechts davon Verlust (ohne Spread und Gebühren).",
+      chartHint: "Tipp: Klicke und ziehe im Diagramm, um den Szenario-Kurs zu ändern.",
       chartEmpty: "Für das Diagramm die Eingaben vervollständigen.",
       chartAria: "Diagramm der Rendite in Devisen nach Wechselkurs am Laufzeitende",
       axisLabel: "Kurs am Laufzeitende (1 {sym} = ? ₺)",
@@ -572,6 +651,9 @@
     chartWrap: $("chartWrap"), chart: $("chart"), chartEmpty: $("chartEmpty"),
     tooltip: $("tooltip"), dataTable: $("dataTable"),
     thRate: $("thRate"), thValue: $("thValue"), thReturn: $("thReturn"),
+    breakdownCard: $("breakdownCard"), bdGross: $("bdGross"), bdTaxLabel: $("bdTaxLabel"),
+    bdTax: $("bdTax"), bdNet: $("bdNet"), bdTotal: $("bdTotal"),
+    bdDaily: $("bdDaily"), bdMonthly: $("bdMonthly"), bdYearly: $("bdYearly"),
   };
 
   const state = { cur: "USD", lang: "tr", stopajTouched: false };
@@ -765,7 +847,7 @@
     // getiri eğrisi: vade sonu kuru x iken döviz cinsinden net getiri oranı
     const yAt = (x) => (r0 * (1 + iNet)) / (x * fxFactor) - 1;
     const fxAt = (x) => T1 / x;
-    return { amount, r0, days, iNet, netInt, T1, fxFactor, rBreak, tol, tolAnnual, g: gv, rExp, baseline, fxValue, profit, profitPct, yAt, fxAt };
+    return { amount, r0, days, iNet, grossInt, netInt, T1, fxFactor, rBreak, tol, tolAnnual, g: gv, rExp, baseline, fxValue, profit, profitPct, yAt, fxAt };
   }
 
   /* =================== render =================== */
@@ -777,6 +859,7 @@
       els.heroValue.textContent = "—";
       els.heroSub.textContent = inp.r0 > 0 ? t("heroEmptyOther") : t("heroEmptyKur");
       els.tiles.hidden = true;
+      els.breakdownCard.hidden = true;
       els.chart.style.display = "none";
       els.chartEmpty.style.display = "";
       return;
@@ -800,6 +883,17 @@
     els.tileProfit.className = "value " + (c.profit >= 0 ? "pos" : "neg");
     els.tileProfitSub.textContent = t("tileProfitSub", { p: fmtPct(c.profitPct) });
 
+    /* getiri dökümü */
+    els.breakdownCard.hidden = false;
+    els.bdGross.textContent = fmtTL(c.grossInt);
+    els.bdTaxLabel.textContent = t("bdTax", { p: pctStr(nf0.format(inp.stopaj), "") });
+    els.bdTax.textContent = "−" + fmtTL(c.grossInt - c.netInt);
+    els.bdNet.textContent = fmtTL(c.netInt);
+    els.bdTotal.textContent = fmtTL(c.T1);
+    els.bdDaily.textContent = fmtTL(c.netInt / c.days);
+    els.bdMonthly.textContent = fmtTL((c.netInt / c.days) * 30);
+    els.bdYearly.textContent = fmtTL((c.netInt / c.days) * 365);
+
     els.chartEmpty.style.display = "none";
     els.chart.style.display = "";
     drawChart(c);
@@ -822,6 +916,27 @@
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag;
   }
 
+  /* grafik sürükleme: tıklanan/sürüklenen kur → senaryo (g yıllık artışa çevrilir) */
+  let chartGeom = null, lastCalc = null, dragging = false;
+
+  function scenarioFromClientX(clientX) {
+    if (!chartGeom || !lastCalc) return;
+    const { xmin, xmax, ml, pw, W } = chartGeom;
+    const rect = els.chart.getBoundingClientRect();
+    if (!rect.width) return;
+    const px = ((clientX - rect.left) / rect.width) * W;
+    const xv = Math.max(xmin, Math.min(xmax, xmin + ((px - ml) / pw) * (xmax - xmin)));
+    const g = (Math.pow(xv / lastCalc.r0, 365 / lastCalc.days) - 1) * 100;
+    const gc = Math.max(-90, Math.min(500, Math.round(g * 10) / 10));
+    els.gNum.value = String(gc);
+    els.gSlider.value = Math.max(0, Math.min(100, gc));
+    saveInputs();
+    render();
+  }
+
+  window.addEventListener("pointermove", (ev) => { if (dragging) scenarioFromClientX(ev.clientX); });
+  window.addEventListener("pointerup", () => { dragging = false; });
+
   function drawChart(c) {
     const svg = els.chart;
     svg.innerHTML = "";
@@ -843,6 +958,8 @@
 
     const X = (v) => m.l + ((v - xmin) / (xmax - xmin)) * pw;
     const Y = (v) => m.t + ((ymax - v) / (ymax - ymin)) * ph;
+    chartGeom = { xmin, xmax, ml: m.l, pw, W };
+    lastCalc = c;
 
     /* y gridlines + ticks */
     const yStep = niceStep((ymax - ymin) / 6);
@@ -958,6 +1075,11 @@
       dot.setAttribute("visibility", "hidden");
       els.tooltip.style.display = "none";
     });
+    overlay.addEventListener("pointerdown", (ev) => {
+      dragging = true;
+      scenarioFromClientX(ev.clientX);
+      ev.preventDefault();
+    });
   }
 
   /* =================== table =================== */
@@ -994,9 +1116,21 @@
     try {
       let rate = null, src = "";
       try {
-        const r = await fetch(`https://api.frankfurter.app/latest?from=${cur}&to=TRY`);
-        if (r.ok) { const j = await r.json(); rate = j.rates && j.rates.TRY; src = "ECB (Frankfurter)"; }
+        // canlı Türk piyasası kuru (Google'daki kura en yakın) — orta kur: (alış+satış)/2
+        const r = await fetch("https://finans.truncgil.com/v4/today.json");
+        if (r.ok) {
+          const j = await r.json();
+          const o = j[cur];
+          const b = o && parseFloat(o.Buying), s = o && parseFloat(o.Selling);
+          if (b > 0 && s > 0) { rate = (b + s) / 2; src = "Truncgil"; }
+        }
       } catch (_) { /* fallback dener */ }
+      if (!rate) {
+        try {
+          const r = await fetch(`https://api.frankfurter.app/latest?from=${cur}&to=TRY`);
+          if (r.ok) { const j = await r.json(); rate = j.rates && j.rates.TRY; src = "ECB (Frankfurter)"; }
+        } catch (_) { /* fallback dener */ }
+      }
       if (!rate) {
         const r = await fetch(`https://open.er-api.com/v6/latest/${cur}`);
         if (r.ok) { const j = await r.json(); rate = j.rates && j.rates.TRY; src = "open.er-api.com"; }
