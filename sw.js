@@ -4,7 +4,7 @@
    - Kur API'leri (cross-origin) hiç önbelleklenmez
    - Önbellek anahtarı query'siz normalize edilir (utm'li linkler şişirmez)
    - Yollar göreli: alt dizinde de çalışır */
-const CACHE = "kirilma-v2";
+const CACHE = "kirilma-v3"; // v3: yeni logo ikonlari
 const ASSETS = [
   "./",
   "./index.html",

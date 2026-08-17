@@ -24,8 +24,10 @@
 | Süreç bilgisi: hesap açma, transfer, dar mükellef vergisi, kampanya tuzakları, KKM durumu | ✅ Rehber/SSS (6 soru, 3 dil) |
 | Çok dillilik | ✅ TR/EN/DE, tarayıcıdan algılama |
 | Telefonda uygulama + çevrimdışı | ✅ PWA |
+| Vadeye göre gerçekçi faiz (ters eğri) | ✅ Faiz eğrisi önerisi: 32g %46 (gerçek) / 92g ≈44 / 181g ≈41 / 365g ≈37 (tahmini, tarih etiketli, düzenlenebilir) |
+| Vade yenileme / bileşik senaryo | ✅ "Yenile" seçeneği: her vadede stopaj kesilir, net faiz anaparaya eklenir; kısa-yenilemeli vs uzun-kilit karşılaştırılabilir |
+| Açık/koyu tema seçimi | ✅ Otomatik/açık/koyu döngüsü, kalıcı |
 | Geçmiş simülasyonu ("1 yıl önce yatırsaydın") | ⏳ P2 — ECB/Frankfurter geçmiş serisi (bu makinede erişim engelli; prod'da doğrulanmalı) |
-| Vade yenileme / bileşik senaryo | ⏳ P2 — hesap motoruna n dönem çarpanı |
 | Kur alarmı / bildirim | ⏳ P3 — backend + Web Push ister |
 | Banka faizlerinin otomatik güncellenmesi | ⏳ P3 — kaynakların API'si yok; Vercel cron + scraping fonksiyonu gerekir (kırılgan, ToS'a dikkat) |
 

@@ -33,7 +33,7 @@
     --bad-text:  #d03b3b;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       color-scheme: dark;
       --page:      #0d0d0d;
       --surface:   #1a1a19;
@@ -48,6 +48,21 @@
       --good-text: #0ca30c;
       --bad-text:  #d03b3b;
     }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page:      #0d0d0d;
+    --surface:   #1a1a19;
+    --ink:       #ffffff;
+    --ink-2:     #c3c2b7;
+    --muted:     #898781;
+    --grid:      #2c2c2a;
+    --axis:      #383835;
+    --border:    rgba(255,255,255,0.10);
+    --series:    #3987e5;
+    --loss:      #e66767;
+    --good-text: #0ca30c;
+    --bad-text:  #d03b3b;
   }
 
   * { box-sizing: border-box; }
@@ -154,7 +169,8 @@
     border-radius: 18px; padding: 26px 24px;
     border: 1px solid rgba(255,255,255,0.08);
   }
-  @media (prefers-color-scheme: dark) { .ink-panel { background: #141517; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ink-panel { background: #141517; } }
+  :root[data-theme="dark"] .ink-panel { background: #141517; }
   .ink-panel .eyebrow { color: rgba(255,255,255,0.65); }
   .ink-panel h2 { color: #fff; }
   .ink-panel .sec-desc { color: rgba(255,255,255,0.6); }
@@ -213,7 +229,8 @@
     margin-top: 46px;
     border: 1px solid rgba(255,255,255,0.08);
   }
-  @media (prefers-color-scheme: dark) { .site-footer { background: #141517; } }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .site-footer { background: #141517; } }
+  :root[data-theme="dark"] .site-footer { background: #141517; }
   .site-footer .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 26px; position: relative; z-index: 1; }
   @media (max-width: 640px) { .site-footer .cols { grid-template-columns: 1fr; } }
   .site-footer .fbrand { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 16px; margin-bottom: 8px; }
@@ -242,14 +259,20 @@
 
   .hrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
   header h1 { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
-  .brandmark {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 30px; height: 30px; border-radius: 8px;
-    background: var(--series); color: #fff;
-    font-size: 18px; font-weight: 700; flex-shrink: 0;
-  }
+  .brandmark { display: block; width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0; }
   header p  { margin: 0; color: var(--ink-2); max-width: 60ch; }
-  .langseg { display: flex; gap: 4px; flex-shrink: 0; }
+  .langseg { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+  .theme-btn {
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    font: inherit; font-size: 15px; line-height: 1;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .theme-btn:hover { color: var(--ink); }
   .langseg button {
     padding: 6px 11px;
     font: inherit; font-size: 12.5px; font-weight: 600;
@@ -345,6 +368,9 @@
 
   .divider { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
 
+  .chk { display: flex !important; gap: 8px; align-items: center; cursor: pointer; }
+  .chk input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--series); margin: 0; }
+
   .sliderrow { display: flex; gap: 12px; align-items: center; }
   .sliderrow input[type="range"] { flex: 1; accent-color: var(--series); }
   .sliderrow input[type="text"] { width: 72px; text-align: right; }
@@ -433,17 +459,20 @@
 <div class="wrap">
 
   <header class="topbar">
-    <div class="brand"><span class="brandmark" aria-hidden="true">₺</span><span data-i18n="title">Kırılma Noktası</span></div>
+    <div class="brand"><img class="brandmark" src="favicon.svg" alt="" width="30" height="30"><span data-i18n="title">Kırılma Noktası</span></div>
     <nav class="topnav" aria-label="Bölümler">
       <a href="#hesaplayici" data-i18n="navCalc">Hesaplayıcı</a>
       <a href="#faizler" data-i18n="navBanks">Banka faizleri</a>
       <a href="#stopaj" data-i18n="navStopaj">Stopaj</a>
       <a href="#rehber" data-i18n="navGuide">Rehber</a>
     </nav>
-    <div class="langseg" id="langSeg" role="group" aria-label="Dil">
-      <button type="button" data-lang="tr" class="on" aria-pressed="true">TR</button>
-      <button type="button" data-lang="en" aria-pressed="false">EN</button>
-      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    <div class="langseg">
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Tema">◐</button>
+      <span class="langseg" id="langSeg" role="group" aria-label="Dil">
+        <button type="button" data-lang="tr" class="on" aria-pressed="true">TR</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="de" aria-pressed="false">DE</button>
+      </span>
     </div>
   </header>
 
@@ -495,7 +524,8 @@
 
       <div class="field">
         <label for="faiz" data-i18n="faizLabel">Yıllık brüt mevduat faizi (%)</label>
-        <input type="text" id="faiz" inputmode="decimal" value="40">
+        <input type="text" id="faiz" inputmode="decimal" value="44">
+        <div class="hint" id="faizHint"></div>
       </div>
 
       <div class="field">
@@ -513,6 +543,15 @@
         <label for="stopaj" data-i18n="stopajLabel">Stopaj (%)</label>
         <input type="text" id="stopaj" inputmode="decimal" value="17,5">
         <div class="hint" id="stopajHint">Vadeye göre önerilen: %15 — güncel oranı bankandan teyit et.</div>
+      </div>
+
+      <div class="field">
+        <label class="chk"><input type="checkbox" id="rollover"> <span data-i18n="rollLabel">Vade sonunda aynı faizle yenile (bileşik)</span></label>
+        <div id="rollWrap" hidden>
+          <label for="horizon" data-i18n="rollHorizonLabel" style="margin-top:10px">Toplam süre (gün)</label>
+          <input type="text" id="horizon" inputmode="decimal" value="365">
+          <div class="hint" data-i18n="rollHint">Her vade sonunda stopaj kesilir, kalan net faiz anaparaya eklenir.</div>
+        </div>
       </div>
 
       <details class="adv">
@@ -650,7 +689,7 @@
     <div class="f-water" aria-hidden="true">₺</div>
     <div class="cols">
       <div>
-        <div class="fbrand"><span class="brandmark" aria-hidden="true">₺</span><span data-i18n="title">Kırılma Noktası</span></div>
+        <div class="fbrand"><img class="brandmark" src="favicon.svg" alt="" width="30" height="30"><span data-i18n="title">Kırılma Noktası</span></div>
         <p class="ftag" data-i18n="footTag">Yurt dışından TL mevduata yatıranlar için başabaş hesaplayıcı, güncel faiz ve stopaj bilgisi.</p>
       </div>
       <div>
@@ -789,6 +828,11 @@
       g5a: "\"Hoş geldin\" oranları çoğu zaman sınırlı gün, sınırlı tutar ve yeni müşteri şartıyla verilir; süre bitince faiz belirgin düşer. Oranın kaç gün ve hangi tutara kadar geçerli olduğunu mutlaka kontrol et.",
       g6q: "Kur korumalı mevduat (KKM) hâlâ var mı?",
       g6a: "KKM yeni açılışlara kapatıldı. Bugün temel seçenekler klasik TL vadeli mevduat, döviz mevduatı ve katılım hesapları; bu site TL mevduat + dövize dönüş senaryosunu hesaplar.",
+      faizHint: "Piyasa tepe oranı ≈ %{r} ({d} gün) — {date}. Bankandan teyit et.",
+      rollLabel: "Vade sonunda aynı faizle yenile (bileşik)",
+      rollHorizonLabel: "Toplam süre (gün)",
+      rollHint: "Her vade sonunda stopaj kesilir, kalan net faiz anaparaya eklenir.",
+      themeAria: "Tema",
       footTag: "Yurt dışından TL mevduata yatıranlar için başabaş hesaplayıcı, güncel faiz ve stopaj bilgisi.",
       footLinks: "Bölümler",
       footSrcTitle: "Kaynaklar",
@@ -896,6 +940,11 @@
       g5a: "\"Welcome\" rates usually apply for limited days, limited amounts and new customers only; after the period the rate drops sharply. Always check how long and up to what amount the rate applies.",
       g6q: "Does FX-protected deposit (KKM) still exist?",
       g6a: "KKM is closed to new accounts. Today the main options are classic TRY time deposits, FX deposits and participation accounts; this site models the TRY deposit + convert-back scenario.",
+      faizHint: "Market top rate ≈ {r}% for {d} days — as of {date}. Verify with your bank.",
+      rollLabel: "Renew at maturity at the same rate (compound)",
+      rollHorizonLabel: "Total horizon (days)",
+      rollHint: "Withholding tax is deducted at each rollover; the net interest is added to the principal.",
+      themeAria: "Theme",
       footTag: "Break-even calculator, live rates and tax info for people investing in TRY deposits from abroad.",
       footLinks: "Sections",
       footSrcTitle: "Sources",
@@ -1003,6 +1052,11 @@
       g5a: "\"Willkommens\"-Zinsen gelten meist nur für begrenzte Tage, begrenzte Beträge und Neukunden; danach fällt der Satz deutlich. Prüfe immer, wie lange und bis zu welchem Betrag der Satz gilt.",
       g6q: "Gibt es das kursgesicherte Festgeld (KKM) noch?",
       g6a: "KKM ist für Neuanlagen geschlossen. Heute sind die Hauptoptionen klassisches TRY-Festgeld, Devisenkonten und Beteiligungskonten; diese Seite modelliert TRY-Festgeld + Rücktausch.",
+      faizHint: "Markt-Spitzenzins ≈ {r} % für {d} Tage — Stand {date}. Bei der Bank prüfen.",
+      rollLabel: "Bei Fälligkeit zum gleichen Zins verlängern (Zinseszins)",
+      rollHorizonLabel: "Gesamtdauer (Tage)",
+      rollHint: "Bei jeder Verlängerung wird die Quellensteuer abgezogen; der Nettozins wird dem Kapital zugeschlagen.",
+      themeAria: "Darstellung",
       footTag: "Break-even-Rechner, Live-Kurse und Steuerinfos für Anleger, die aus dem Ausland in TRY-Festgeld investieren.",
       footLinks: "Bereiche",
       footSrcTitle: "Quellen",
@@ -1018,6 +1072,7 @@
     kurNote: $("kurNote"), faiz: $("faiz"), vade: $("vade"), vadeChips: $("vadeChips"),
     stopaj: $("stopaj"), stopajHint: $("stopajHint"), fxFaiz: $("fxFaiz"),
     gSlider: $("gSlider"), gNum: $("gNum"),
+    faizHint: $("faizHint"), rollover: $("rollover"), rollWrap: $("rollWrap"), horizon: $("horizon"),
     heroValue: $("heroValue"), heroSub: $("heroSub"), tiles: $("tiles"),
     tileTL: $("tileTL"), tileTLSub: $("tileTLSub"),
     tileTol: $("tileTol"), tileTolSub: $("tileTolSub"),
@@ -1031,7 +1086,7 @@
     bdDaily: $("bdDaily"), bdMonthly: $("bdMonthly"), bdYearly: $("bdYearly"),
   };
 
-  const state = { cur: "USD", lang: "tr", stopajTouched: false };
+  const state = { cur: "USD", lang: "tr", stopajTouched: false, faizTouched: false };
   const SYM = { USD: "$", EUR: "€" };
   let rateGen = 0, rateInflight = 0; // bayat kur yanıtlarını düşürmek için
   let lastNote = { key: "kurNoteDefault", params: null }; // dil değişince notu yeniden yazmak için
@@ -1105,6 +1160,7 @@
     }
 
     els.langSeg.setAttribute("aria-label", t("langAria"));
+    $("themeBtn").setAttribute("aria-label", t("themeAria"));
     els.inputsCard.setAttribute("aria-label", t("inputsAria"));
     els.resultsSection.setAttribute("aria-label", t("resultsAria"));
     els.vadeChips.setAttribute("aria-label", t("vadeChipsAria"));
@@ -1150,6 +1206,7 @@
     const b = e.target.closest(".bank-apply");
     if (!b) return;
     els.faiz.value = nfP.format(parseFloat(b.dataset.rate));
+    state.faizTouched = true; // banka oranı bilinçli seçim
     els.vade.value = String(BANKS.vade);
     syncVade();
     saveInputs();
@@ -1238,6 +1295,8 @@
       stopaj: parseNum(els.stopaj.value),
       fx:     parseNum(els.fxFaiz.value) || 0,
       g:      parseNum(els.gNum.value),
+      roll:   els.rollover.checked,
+      horizon: parseNum(els.horizon.value),
     };
   }
 
@@ -1246,7 +1305,8 @@
       localStorage.setItem("kirilma-inputs", JSON.stringify({
         amount: els.amount.value, faiz: els.faiz.value, vade: els.vade.value,
         stopaj: els.stopaj.value, fxFaiz: els.fxFaiz.value, g: els.gNum.value,
-        cur: state.cur, stopajTouched: state.stopajTouched,
+        cur: state.cur, stopajTouched: state.stopajTouched, faizTouched: state.faizTouched,
+        roll: els.rollover.checked, horizon: els.horizon.value,
       }));
     } catch (_) { /* localStorage kapalı olabilir */ }
   }
@@ -1275,36 +1335,50 @@
         }
       }
       state.stopajTouched = !!s.stopajTouched;
+      state.faizTouched = "faizTouched" in s ? !!s.faizTouched : !!s.faiz; // eski kayıtlarda kullanıcının oranı korunur
+      if (s.roll) { els.rollover.checked = true; els.rollWrap.hidden = false; }
+      if (s.horizon) els.horizon.value = s.horizon;
     } catch (_) { /* bozuk kayıt yok sayılır */ }
   }
 
   /* 9 Temmuz 2025 kararnamesi: ≤6 ay %17,5 — ≤1 yıl %15 — >1 yıl %10 */
   function suggestedStopaj(days) { return days <= 184 ? 17.5 : days <= 366 ? 15 : 10; }
 
+  /* Ters faiz eğrisi (indirim beklentisi): kısa vade yüksek, uzun vade düşük.
+     32g: piyasa tepe (hesapkurdu, 17.08.2026); diğerleri ≈ tahmini — alan düzenlenebilir. */
+  const RATE_CURVE = { asOf: "17.08.2026" };
+  function curveRate(days) { return days <= 45 ? 46 : days <= 120 ? 44 : days <= 270 ? 41 : 37; }
+
   function calc(inp) {
-    const { amount, r0, rate, days, stopaj, fx, g } = inp;
-    if (!(amount > 0) || !(r0 > 0) || !(rate >= 0) || !(days > 0) || !(stopaj >= 0)) return null;
-    const t_ = days / 365;
-    const iNet = (rate / 100) * t_ * (1 - stopaj / 100);
-    const grossInt = amount * r0 * (rate / 100) * t_;
-    const netInt = grossInt * (1 - stopaj / 100);
-    const T1 = amount * r0 * (1 + iNet);
-    const fxFactor = 1 + (fx / 100) * t_;
+    const { amount, r0, rate, days, stopaj, fx, g, roll, horizon } = inp;
+    if (!(amount > 0) || !(r0 > 0) || !(rate >= 0) || !(days > 0) || !(stopaj >= 0) || !(stopaj < 100)) return null;
+    /* yenileme: her vade sonunda stopajı kesilmiş net faiz anaparaya eklenir (bileşik) */
+    const rolling = !!roll && Number.isFinite(horizon) && horizon > days;
+    const effDays = rolling ? horizon : days;
+    const tTerm = days / 365;
+    const tEff = effDays / 365;
+    const iNet = (rate / 100) * tTerm * (1 - stopaj / 100); // tek vadenin net faiz çarpanı
+    const tlFactor = Math.pow(1 + iNet, effDays / days);    // yenilemesizken üs = 1
+    if (!Number.isFinite(tlFactor) || !(tlFactor > 0)) return null;
+    const netInt = amount * r0 * (tlFactor - 1);
+    const grossInt = netInt / (1 - stopaj / 100); // her dönem brüt = net/(1−s); toplamda da aynı oran korunur
+    const T1 = amount * r0 * tlFactor;
+    const fxFactor = 1 + (fx / 100) * tEff;
     if (!(fxFactor > 0)) return null;
-    const rBreak = (r0 * (1 + iNet)) / fxFactor;
+    const rBreak = (r0 * tlFactor) / fxFactor;
     const tol = rBreak / r0 - 1;
-    const tolAnnual = Math.pow(rBreak / r0, 365 / days) - 1;
+    const tolAnnual = Math.pow(rBreak / r0, 365 / effDays) - 1;
     const gv = Number.isFinite(g) ? g : 0;
-    const rExp = r0 * Math.pow(1 + gv / 100, t_);
+    const rExp = r0 * Math.pow(1 + gv / 100, tEff);
     if (!Number.isFinite(rExp) || !(rExp > 0)) return null;
     const baseline = amount * fxFactor;
     const fxValue = T1 / rExp;
     const profit = fxValue - baseline;
     const profitPct = fxValue / baseline - 1;
-    // getiri eğrisi: vade sonu kuru x iken döviz cinsinden net getiri oranı
-    const yAt = (x) => (r0 * (1 + iNet)) / (x * fxFactor) - 1;
+    // getiri eğrisi: dönem sonu kuru x iken döviz cinsinden net getiri oranı
+    const yAt = (x) => (r0 * tlFactor) / (x * fxFactor) - 1;
     const fxAt = (x) => T1 / x;
-    return { amount, r0, days, iNet, grossInt, netInt, T1, fxFactor, rBreak, tol, tolAnnual, g: gv, rExp, baseline, fxValue, profit, profitPct, yAt, fxAt };
+    return { amount, r0, days, effDays, rolling, iNet, grossInt, netInt, T1, fxFactor, rBreak, tol, tolAnnual, g: gv, rExp, baseline, fxValue, profit, profitPct, yAt, fxAt };
   }
 
   /* =================== render =================== */
@@ -1331,7 +1405,7 @@
     els.tileTLSub.textContent = t("tileTLSub", { x: fmtTL(c.netInt) });
 
     els.tileTol.textContent = fmtPct(c.tol);
-    els.tileTolSub.textContent = t("tileTolSub", { d: c.days, p: fmtPct(c.tolAnnual) });
+    els.tileTolSub.textContent = t("tileTolSub", { d: c.effDays, p: fmtPct(c.tolAnnual) });
 
     els.tileExp.textContent = fmtKur(c.rExp) + " ₺";
     els.tileExpSub.textContent = t("tileExpSub", { p: fmtPct(c.g / 100) });
@@ -1347,9 +1421,9 @@
     els.bdTax.textContent = "−" + fmtTL(c.grossInt - c.netInt);
     els.bdNet.textContent = fmtTL(c.netInt);
     els.bdTotal.textContent = fmtTL(c.T1);
-    els.bdDaily.textContent = fmtTL(c.netInt / c.days);
-    els.bdMonthly.textContent = fmtTL((c.netInt / c.days) * 30);
-    els.bdYearly.textContent = fmtTL((c.netInt / c.days) * 365);
+    els.bdDaily.textContent = fmtTL(c.netInt / c.effDays);
+    els.bdMonthly.textContent = fmtTL((c.netInt / c.effDays) * 30);
+    els.bdYearly.textContent = fmtTL((c.netInt / c.effDays) * 365);
 
     els.chartEmpty.style.display = "none";
     els.chart.style.display = "";
@@ -1383,7 +1457,7 @@
     if (!rect.width) return;
     const px = ((clientX - rect.left) / rect.width) * W;
     const xv = Math.max(xmin, Math.min(xmax, xmin + ((px - ml) / pw) * (xmax - xmin)));
-    const g = (Math.pow(xv / lastCalc.r0, 365 / lastCalc.days) - 1) * 100;
+    const g = (Math.pow(xv / lastCalc.r0, 365 / lastCalc.effDays) - 1) * 100;
     const gc = Math.max(-90, Math.min(500, Math.round(g * 10) / 10));
     els.gNum.value = String(gc);
     els.gSlider.value = Math.max(0, Math.min(100, gc));
@@ -1610,6 +1684,28 @@
 
   /* =================== events =================== */
 
+  /* tema: otomatik → açık → koyu döngüsü */
+  const THEMES = ["auto", "light", "dark"];
+  const themeBtn = $("themeBtn");
+  function applyTheme(skipRender) {
+    const th = state.theme;
+    if (th === "light" || th === "dark") document.documentElement.setAttribute("data-theme", th);
+    else document.documentElement.removeAttribute("data-theme");
+    themeBtn.textContent = th === "light" ? "☀" : th === "dark" ? "☾" : "◐";
+    const metas = document.querySelectorAll('meta[name="theme-color"]');
+    if (metas.length === 2) {
+      if (th === "light") { metas[0].content = "#f9f9f7"; metas[1].content = "#f9f9f7"; }
+      else if (th === "dark") { metas[0].content = "#0d0d0d"; metas[1].content = "#0d0d0d"; }
+      else { metas[0].content = "#f9f9f7"; metas[1].content = "#0d0d0d"; }
+    }
+    if (!skipRender) render(); // grafik renkleri temaya göre yeniden çizilsin
+  }
+  themeBtn.addEventListener("click", () => {
+    state.theme = THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length];
+    try { localStorage.setItem("kirilma-theme", state.theme); } catch (_) {}
+    applyTheme();
+  });
+
   els.langSeg.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-lang]");
     if (!b || state.lang === b.dataset.lang) return;
@@ -1645,11 +1741,16 @@
     render();
   });
 
-  let lastStopajP = 17.5;
+  let lastStopajP = 17.5, lastCurveR = 44, lastCurveD = 92;
   function syncVadeHint() {
     const days = parseNum(els.vade.value);
-    if (Number.isFinite(days) && days > 0) lastStopajP = suggestedStopaj(days);
+    if (Number.isFinite(days) && days > 0) {
+      lastStopajP = suggestedStopaj(days);
+      lastCurveR = curveRate(days);
+      lastCurveD = days;
+    }
     els.stopajHint.textContent = t("stopajHint", { p: nfP.format(lastStopajP) });
+    els.faizHint.textContent = t("faizHint", { r: nfP.format(lastCurveR), d: nf0.format(lastCurveD), date: RATE_CURVE.asOf });
   }
 
   function syncVade() {
@@ -1662,6 +1763,7 @@
     if (Number.isFinite(days) && days > 0) {
       syncVadeHint();
       if (!state.stopajTouched) els.stopaj.value = nfP.format(suggestedStopaj(days));
+      if (!state.faizTouched) els.faiz.value = nfP.format(curveRate(days)); // vadeye gerçekçi piyasa oranı
     }
   }
 
@@ -1680,7 +1782,18 @@
     render();
   });
 
-  for (const id of ["amount", "faiz", "fxFaiz"]) $(id).addEventListener("input", () => { saveInputs(); render(); });
+  for (const id of ["amount", "fxFaiz"]) $(id).addEventListener("input", () => { saveInputs(); render(); });
+  els.faiz.addEventListener("input", () => {
+    state.faizTouched = els.faiz.value.trim() !== ""; // boşaltılırsa eğri önerisi geri gelsin
+    saveInputs();
+    render();
+  });
+  els.rollover.addEventListener("change", () => {
+    els.rollWrap.hidden = !els.rollover.checked;
+    saveInputs();
+    render();
+  });
+  els.horizon.addEventListener("input", () => { saveInputs(); render(); });
   els.kur.addEventListener("input", () => {
     rateGen++; // elle giriş, bekleyen fetch'i geçersiz kılar
     if (lastNote.key === "kurFetching") setNote("kurNoteDefault"); // "alınıyor…" asılı kalmasın
@@ -1698,6 +1811,8 @@
 
   restoreInputs();
   state.lang = detectLang();
+  state.theme = (() => { try { const v = localStorage.getItem("kirilma-theme"); return v === "light" || v === "dark" ? v : "auto"; } catch (_) { return "auto"; } })();
+  applyTheme(true); // grafik ilk applyLang'de çizilir
   makeFormatters();
   syncVade();
   applyLang(); // render() da çağırır
