@@ -27,7 +27,6 @@
     --grid:      #e1e0d9;
     --axis:      #c3c2b7;
     --border:    rgba(11,11,11,0.10);
-    /* --muted açık temada AA (4,5:1) için #898781 yerine koyulaştırıldı */
     --series:    #2a78d6;
     --loss:      #e34948;
     --good-text: #006300;
@@ -62,8 +61,20 @@
   }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
 
+  .hrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
   header h1 { font-size: 24px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
-  header p  { margin: 0 0 24px; color: var(--ink-2); max-width: 60ch; }
+  header p  { margin: 0; color: var(--ink-2); max-width: 60ch; }
+  .langseg { display: flex; gap: 4px; flex-shrink: 0; }
+  .langseg button {
+    padding: 6px 11px;
+    font: inherit; font-size: 12.5px; font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .langseg button.on { background: var(--series); border-color: var(--series); color: #fff; }
 
   .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
@@ -209,18 +220,27 @@
 <div class="wrap">
 
   <header>
-    <h1>Kırılma Noktası</h1>
-    <p>Dövizini TL'ye çevirip mevduat faizine yatırdığında, vade sonunda dövize geri dönüşün
-    hangi kur seviyesine kadar kârlı olduğunu hesaplar.</p>
+    <div class="hrow">
+      <div>
+        <h1 data-i18n="title">Kırılma Noktası</h1>
+        <p data-i18n="intro">Dövizini TL'ye çevirip mevduat faizine yatırdığında, vade sonunda dövize geri dönüşün
+        hangi kur seviyesine kadar kârlı olduğunu hesaplar.</p>
+      </div>
+      <div class="langseg" id="langSeg" role="group" aria-label="Dil">
+        <button type="button" data-lang="tr" class="on" aria-pressed="true">TR</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="de" aria-pressed="false">DE</button>
+      </div>
+    </div>
   </header>
 
   <div class="grid">
 
     <!-- ============ INPUTS ============ -->
-    <section class="card" aria-label="Girdiler">
+    <section class="card" id="inputsCard" aria-label="Girdiler">
 
       <div class="field">
-        <label id="curLabel">Döviz cinsi</label>
+        <label id="curLabel" data-i18n="curLabel">Döviz cinsi</label>
         <div class="seg" id="segCur" role="group" aria-labelledby="curLabel">
           <button type="button" data-cur="USD" class="on" aria-pressed="true">USD&nbsp;$</button>
           <button type="button" data-cur="EUR" aria-pressed="false">EUR&nbsp;€</button>
@@ -228,26 +248,26 @@
       </div>
 
       <div class="field">
-        <label for="amount">Anapara (<span data-cursym>$</span>)</label>
+        <label for="amount" id="amountLabel">Anapara ($)</label>
         <input type="text" id="amount" inputmode="decimal" value="10000">
       </div>
 
       <div class="field">
-        <label for="kur">Bugünkü kur (1 <span data-cursym>$</span> = ? ₺)</label>
+        <label for="kur" id="kurLabel">Bugünkü kur (1 $ = ? ₺)</label>
         <div class="row">
           <input type="text" id="kur" inputmode="decimal" placeholder="örn. 45,00">
-          <button type="button" class="btn" id="btnFetch">Güncel kuru çek</button>
+          <button type="button" class="btn" id="btnFetch" data-i18n="fetchBtn">Güncel kuru çek</button>
         </div>
         <div class="hint" id="kurNote" role="status">Kuru elle girebilir veya güncel kuru çekebilirsin.</div>
       </div>
 
       <div class="field">
-        <label for="faiz">Yıllık brüt mevduat faizi (%)</label>
+        <label for="faiz" data-i18n="faizLabel">Yıllık brüt mevduat faizi (%)</label>
         <input type="text" id="faiz" inputmode="decimal" value="40">
       </div>
 
       <div class="field">
-        <label for="vade">Vade (gün)</label>
+        <label for="vade" data-i18n="vadeLabel">Vade (gün)</label>
         <input type="text" id="vade" inputmode="decimal" value="92">
         <div class="chips" id="vadeChips" role="group" aria-label="Vade kısayolları">
           <button type="button" data-days="32" aria-pressed="false">32</button>
@@ -258,26 +278,26 @@
       </div>
 
       <div class="field">
-        <label for="stopaj">Stopaj (%)</label>
+        <label for="stopaj" data-i18n="stopajLabel">Stopaj (%)</label>
         <input type="text" id="stopaj" inputmode="decimal" value="15">
         <div class="hint" id="stopajHint">Vadeye göre önerilen: %15 — güncel oranı bankandan teyit et.</div>
       </div>
 
       <details class="adv">
-        <summary>Gelişmiş</summary>
+        <summary data-i18n="advanced">Gelişmiş</summary>
         <div class="field">
-          <label for="fxFaiz">Alternatif döviz faizi (yıllık net %)</label>
+          <label for="fxFaiz" data-i18n="fxLabel">Alternatif döviz faizi (yıllık net %)</label>
           <input type="text" id="fxFaiz" inputmode="decimal" value="0">
-          <div class="hint">Dövizde kalsaydın alacağın faiz. Kıyas çıtasını yükseltir.</div>
+          <div class="hint" data-i18n="fxHint">Dövizde kalsaydın alacağın faiz. Kıyas çıtasını yükseltir.</div>
         </div>
       </details>
 
       <hr class="divider">
 
       <div class="field">
-        <label for="gNum">Senaryo: beklenen yıllık kur artışı (%)</label>
+        <label for="gNum" id="gLabel" data-i18n="gLabel">Senaryo: beklenen yıllık kur artışı (%)</label>
         <div class="sliderrow">
-          <input type="range" id="gSlider" min="0" max="100" step="1" value="25" aria-label="Senaryo: beklenen yıllık kur artışı (%)">
+          <input type="range" id="gSlider" min="0" max="100" step="1" value="25" aria-labelledby="gLabel">
           <input type="text" id="gNum" inputmode="decimal" value="25">
         </div>
       </div>
@@ -285,50 +305,50 @@
     </section>
 
     <!-- ============ RESULTS ============ -->
-    <section class="results" aria-label="Sonuçlar">
+    <section class="results" id="resultsSection" aria-label="Sonuçlar">
 
       <div class="card hero" aria-live="polite" aria-atomic="true">
-        <div class="label">Kırılma noktası (başabaş kuru)</div>
+        <div class="label" data-i18n="heroLabel">Kırılma noktası (başabaş kuru)</div>
         <div class="value" id="heroValue">—</div>
         <div class="sub" id="heroSub">Hesaplamak için bugünkü kuru gir.</div>
       </div>
 
       <div class="tiles" id="tiles" hidden>
         <div class="tile">
-          <div class="label">Vade sonu TL (net)</div>
+          <div class="label" data-i18n="tileTL">Vade sonu TL (net)</div>
           <div class="value" id="tileTL">—</div>
           <div class="sub" id="tileTLSub">—</div>
         </div>
         <div class="tile">
-          <div class="label">Tolere edilebilir kur artışı</div>
+          <div class="label" data-i18n="tileTol">Tolere edilebilir kur artışı</div>
           <div class="value" id="tileTol">—</div>
           <div class="sub" id="tileTolSub">—</div>
         </div>
         <div class="tile">
-          <div class="label">Senaryo: vade sonu kuru</div>
+          <div class="label" data-i18n="tileExp">Senaryo: vade sonu kuru</div>
           <div class="value" id="tileExp">—</div>
           <div class="sub" id="tileExpSub">—</div>
         </div>
         <div class="tile">
-          <div class="label">Senaryo sonucu</div>
+          <div class="label" data-i18n="tileProfit">Senaryo sonucu</div>
           <div class="value" id="tileProfit">—</div>
           <div class="sub" id="tileProfitSub">—</div>
         </div>
       </div>
 
       <div class="card chart-card">
-        <h2>Vade sonu kuruna göre getiri</h2>
-        <p class="desc">Döviz cinsinden net kazanç / kayıp — başabaş noktasının solunda kâr, sağında zarar (kur makası ve masraflar hariç).</p>
+        <h2 data-i18n="chartTitle">Vade sonu kuruna göre getiri</h2>
+        <p class="desc" data-i18n="chartDesc">Döviz cinsinden net kazanç / kayıp — başabaş noktasının solunda kâr, sağında zarar (kur makası ve masraflar hariç).</p>
         <div class="chart-wrap" id="chartWrap">
-          <div class="empty" id="chartEmpty">Grafik için girdileri tamamla.</div>
+          <div class="empty" id="chartEmpty" data-i18n="chartEmpty">Grafik için girdileri tamamla.</div>
           <svg id="chart" role="img" aria-label="Vade sonu kuruna göre döviz cinsinden getiri grafiği"></svg>
           <div class="tooltip" id="tooltip"></div>
         </div>
         <details class="tableview">
-          <summary>Tablo görünümü</summary>
+          <summary data-i18n="tableSummary">Tablo görünümü</summary>
           <table id="dataTable">
             <thead>
-              <tr><th>Vade sonu kuru</th><th>Vade sonu (<span data-cursym>$</span>)</th><th>Getiri</th></tr>
+              <tr><th id="thRate" data-i18n="thRate">Vade sonu kuru</th><th id="thValue">Vade sonu ($)</th><th id="thReturn" data-i18n="thReturn">Getiri</th></tr>
             </thead>
             <tbody></tbody>
           </table>
@@ -339,12 +359,12 @@
   </div>
 
   <footer>
-    Varsayımlar ve notlar:
+    <span data-i18n="footTitle">Varsayımlar ve notlar:</span>
     <ul>
-      <li>Faiz basit yöntemle işler: brüt faiz × (gün ÷ 365). Stopaj yalnızca faiz getirisinden kesilir.</li>
-      <li>Kur alım–satım makası, havale/masraf ve vergi istisnaları hesaba katılmaz; bireysel mevduatta kur kazancı vergisiz varsayılır.</li>
-      <li>Stopaj oranları dönemsel kararnamelerle değişir — güncel oranı bankandan teyit et.</li>
-      <li>Bu araç bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.</li>
+      <li data-i18n="foot1">Faiz basit yöntemle işler: brüt faiz × (gün ÷ 365). Stopaj yalnızca faiz getirisinden kesilir.</li>
+      <li data-i18n="foot2">Kur alım–satım makası, havale/masraf ve vergi istisnaları hesaba katılmaz; bireysel mevduatta kur kazancı vergisiz varsayılır.</li>
+      <li data-i18n="foot3">Stopaj oranları dönemsel kararnamelerle değişir — güncel oranı bankandan teyit et.</li>
+      <li data-i18n="foot4">Bu araç bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.</li>
     </ul>
   </footer>
 
@@ -354,9 +374,193 @@
 (() => {
   "use strict";
 
+  /* =================== i18n =================== */
+
+  const STR = {
+    tr: {
+      _locale: "tr-TR",
+      docTitle: "Kırılma Noktası — TL Mevduat Başabaş Hesaplayıcı",
+      metaDesc: "Doları/euroyu TL mevduata yatırınca dövize dönüşün hangi kura kadar kârlı olduğunu hesaplayan başabaş (kırılma noktası) hesaplayıcısı.",
+      title: "Kırılma Noktası",
+      intro: "Dövizini TL'ye çevirip mevduat faizine yatırdığında, vade sonunda dövize geri dönüşün hangi kur seviyesine kadar kârlı olduğunu hesaplar.",
+      langAria: "Dil",
+      inputsAria: "Girdiler",
+      resultsAria: "Sonuçlar",
+      curLabel: "Döviz cinsi",
+      amountLabel: "Anapara ({sym})",
+      kurLabel: "Bugünkü kur (1 {sym} = ? ₺)",
+      kurPlaceholder: "örn. 45,00",
+      fetchBtn: "Güncel kuru çek",
+      kurNoteDefault: "Kuru elle girebilir veya güncel kuru çekebilirsin.",
+      kurFetching: "Kur alınıyor…",
+      kurFail: "Kur alınamadı — elle girebilirsin.",
+      kurSource: "Kaynak: {src} — {time}",
+      faizLabel: "Yıllık brüt mevduat faizi (%)",
+      vadeLabel: "Vade (gün)",
+      vadeChipsAria: "Vade kısayolları",
+      stopajLabel: "Stopaj (%)",
+      stopajHint: "Vadeye göre önerilen: %{p} — güncel oranı bankandan teyit et.",
+      advanced: "Gelişmiş",
+      fxLabel: "Alternatif döviz faizi (yıllık net %)",
+      fxHint: "Dövizde kalsaydın alacağın faiz. Kıyas çıtasını yükseltir.",
+      gLabel: "Senaryo: beklenen yıllık kur artışı (%)",
+      heroLabel: "Kırılma noktası (başabaş kuru)",
+      heroEmptyKur: "Hesaplamak için bugünkü kuru gir.",
+      heroEmptyOther: "Girdileri kontrol et — bir değer eksik ya da geçersiz.",
+      heroSub: "Vade sonunda 1 {sym} = <strong>{rate} ₺</strong> seviyesinin <strong>altındaysa</strong> dövize dönüşte kârdasın, üstündeyse zarardasın <span style=\"color:var(--muted)\">(kur makası ve masraflar hariç)</span>.",
+      tileTL: "Vade sonu TL (net)",
+      tileTLSub: "Net faiz: {x}",
+      tileTol: "Tolere edilebilir kur artışı",
+      tileTolSub: "{d} günde — yıllık bileşik {p}",
+      tileExp: "Senaryo: vade sonu kuru",
+      tileExpSub: "Yıllık {p} kur artışı varsayımı",
+      tileProfit: "Senaryo sonucu",
+      tileProfitSub: "Dövizde kalmaya göre {p}",
+      chartTitle: "Vade sonu kuruna göre getiri",
+      chartDesc: "Döviz cinsinden net kazanç / kayıp — başabaş noktasının solunda kâr, sağında zarar (kur makası ve masraflar hariç).",
+      chartEmpty: "Grafik için girdileri tamamla.",
+      chartAria: "Vade sonu kuruna göre döviz cinsinden getiri grafiği",
+      axisLabel: "Vade sonu kuru (1 {sym} = ? ₺)",
+      breakLabel: "Başabaş {x}",
+      scenarioLabel: "Senaryo {p}",
+      tipReturn: "Getiri",
+      tipMaturity: "Vade sonu",
+      tableSummary: "Tablo görünümü",
+      thRate: "Vade sonu kuru",
+      thValue: "Vade sonu ({sym})",
+      thReturn: "Getiri",
+      breakRow: "(başabaş)",
+      footTitle: "Varsayımlar ve notlar:",
+      foot1: "Faiz basit yöntemle işler: brüt faiz × (gün ÷ 365). Stopaj yalnızca faiz getirisinden kesilir.",
+      foot2: "Kur alım–satım makası, havale/masraf ve vergi istisnaları hesaba katılmaz; bireysel mevduatta kur kazancı vergisiz varsayılır.",
+      foot3: "Stopaj oranları dönemsel kararnamelerle değişir — güncel oranı bankandan teyit et.",
+      foot4: "Bu araç bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.",
+    },
+    en: {
+      _locale: "en-US",
+      docTitle: "Breakpoint — TRY Deposit Break-Even Calculator",
+      metaDesc: "Break-even calculator: find the exchange rate below which converting USD/EUR into a Turkish lira deposit and back is still profitable.",
+      title: "Breakpoint",
+      intro: "You convert foreign currency into TRY and earn deposit interest. This calculates the exchange rate up to which converting back at maturity is still profitable.",
+      langAria: "Language",
+      inputsAria: "Inputs",
+      resultsAria: "Results",
+      curLabel: "Currency",
+      amountLabel: "Principal ({sym})",
+      kurLabel: "Today's rate (1 {sym} = ? ₺)",
+      kurPlaceholder: "e.g. 45.00",
+      fetchBtn: "Fetch live rate",
+      kurNoteDefault: "Enter the rate manually or fetch the live rate.",
+      kurFetching: "Fetching rate…",
+      kurFail: "Couldn't fetch the rate — enter it manually.",
+      kurSource: "Source: {src} — {time}",
+      faizLabel: "Gross annual deposit rate (%)",
+      vadeLabel: "Term (days)",
+      vadeChipsAria: "Term shortcuts",
+      stopajLabel: "Withholding tax (%)",
+      stopajHint: "Suggested for this term: {p}% — confirm the current rate with your bank.",
+      advanced: "Advanced",
+      fxLabel: "Alternative FX deposit rate (net %/yr)",
+      fxHint: "The interest you'd earn by staying in foreign currency. Raises the bar.",
+      gLabel: "Scenario: expected annual FX rate increase (%)",
+      heroLabel: "Breakpoint (break-even rate)",
+      heroEmptyKur: "Enter today's rate to calculate.",
+      heroEmptyOther: "Check the inputs — a value is missing or invalid.",
+      heroSub: "If at maturity 1 {sym} is <strong>below {rate} ₺</strong>, converting back is profitable; above it, you lose <span style=\"color:var(--muted)\">(excluding FX spread and fees)</span>.",
+      tileTL: "TRY at maturity (net)",
+      tileTLSub: "Net interest: {x}",
+      tileTol: "Tolerable FX increase",
+      tileTolSub: "over {d} days — {p} annualized",
+      tileExp: "Scenario: rate at maturity",
+      tileExpSub: "Assuming {p} annual FX increase",
+      tileProfit: "Scenario result",
+      tileProfitSub: "vs. staying in FX: {p}",
+      chartTitle: "Return by rate at maturity",
+      chartDesc: "Net gain/loss in FX terms — profit left of break-even, loss to the right (excluding FX spread and fees).",
+      chartEmpty: "Complete the inputs to see the chart.",
+      chartAria: "Chart of FX-denominated return by exchange rate at maturity",
+      axisLabel: "Rate at maturity (1 {sym} = ? ₺)",
+      breakLabel: "Break-even {x}",
+      scenarioLabel: "Scenario {p}",
+      tipReturn: "Return",
+      tipMaturity: "At maturity",
+      tableSummary: "Table view",
+      thRate: "Rate at maturity",
+      thValue: "Value at maturity ({sym})",
+      thReturn: "Return",
+      breakRow: "(break-even)",
+      footTitle: "Assumptions & notes:",
+      foot1: "Simple interest: gross rate × (days ÷ 365). Withholding tax is applied to interest only.",
+      foot2: "FX spread, transfer fees and tax exemptions are not modeled; FX gains on personal deposits are assumed tax-free.",
+      foot3: "Withholding tax rates change by decree — confirm the current rate with your bank.",
+      foot4: "For information only; not investment advice.",
+    },
+    de: {
+      _locale: "de-DE",
+      docTitle: "Break-even-Punkt — TRY-Festgeld-Rechner",
+      metaDesc: "Break-even-Rechner: bis zu welchem Wechselkurs sich USD/EUR → TRY-Festgeld → Rücktausch lohnt.",
+      title: "Break-even-Punkt",
+      intro: "Du tauschst Devisen in TRY und kassierst Festgeldzinsen. Hier siehst du, bis zu welchem Wechselkurs sich der Rücktausch am Laufzeitende noch lohnt.",
+      langAria: "Sprache",
+      inputsAria: "Eingaben",
+      resultsAria: "Ergebnisse",
+      curLabel: "Währung",
+      amountLabel: "Anlagebetrag ({sym})",
+      kurLabel: "Heutiger Kurs (1 {sym} = ? ₺)",
+      kurPlaceholder: "z. B. 45,00",
+      fetchBtn: "Kurs abrufen",
+      kurNoteDefault: "Kurs manuell eingeben oder live abrufen.",
+      kurFetching: "Kurs wird abgerufen…",
+      kurFail: "Kurs konnte nicht abgerufen werden — bitte manuell eingeben.",
+      kurSource: "Quelle: {src} — {time}",
+      faizLabel: "Brutto-Jahreszins der Einlage (%)",
+      vadeLabel: "Laufzeit (Tage)",
+      vadeChipsAria: "Laufzeit-Schnellwahl",
+      stopajLabel: "Quellensteuer (%)",
+      stopajHint: "Empfohlen für diese Laufzeit: {p} % — aktuellen Satz bei der Bank prüfen.",
+      advanced: "Erweitert",
+      fxLabel: "Alternative Devisenverzinsung (netto %/Jahr)",
+      fxHint: "Zins, den du bekämst, wenn du in Devisen bleibst — erhöht die Vergleichsbasis.",
+      gLabel: "Szenario: erwarteter jährlicher Kursanstieg (%)",
+      heroLabel: "Break-even-Kurs",
+      heroEmptyKur: "Gib den heutigen Kurs ein.",
+      heroEmptyOther: "Eingaben prüfen — ein Wert fehlt oder ist ungültig.",
+      heroSub: "Liegt 1 {sym} am Laufzeitende <strong>unter {rate} ₺</strong>, ist der Rücktausch profitabel; darüber machst du Verlust <span style=\"color:var(--muted)\">(ohne Spread und Gebühren)</span>.",
+      tileTL: "TRY am Laufzeitende (netto)",
+      tileTLSub: "Zinsertrag netto: {x}",
+      tileTol: "Verkraftbarer Kursanstieg",
+      tileTolSub: "in {d} Tagen — {p} p.a.",
+      tileExp: "Szenario: Kurs am Laufzeitende",
+      tileExpSub: "Annahme: {p} Kursanstieg p.a.",
+      tileProfit: "Szenario-Ergebnis",
+      tileProfitSub: "ggü. Verbleib in Devisen: {p}",
+      chartTitle: "Rendite nach Kurs am Laufzeitende",
+      chartDesc: "Nettogewinn/-verlust in Devisen — links vom Break-even-Punkt Gewinn, rechts davon Verlust (ohne Spread und Gebühren).",
+      chartEmpty: "Für das Diagramm die Eingaben vervollständigen.",
+      chartAria: "Diagramm der Rendite in Devisen nach Wechselkurs am Laufzeitende",
+      axisLabel: "Kurs am Laufzeitende (1 {sym} = ? ₺)",
+      breakLabel: "Break-even {x}",
+      scenarioLabel: "Szenario {p}",
+      tipReturn: "Rendite",
+      tipMaturity: "Am Laufzeitende",
+      tableSummary: "Tabellenansicht",
+      thRate: "Kurs am Laufzeitende",
+      thValue: "Endwert ({sym})",
+      thReturn: "Rendite",
+      breakRow: "(Break-even)",
+      footTitle: "Annahmen & Hinweise:",
+      foot1: "Einfache Verzinsung: Bruttozins × (Tage ÷ 365). Quellensteuer wird nur auf die Zinsen erhoben.",
+      foot2: "Spread, Überweisungsgebühren und Steuerausnahmen sind nicht berücksichtigt; Währungsgewinne von Privatanlegern werden als steuerfrei angenommen.",
+      foot3: "Quellensteuersätze ändern sich per Erlass — aktuellen Satz bei der Bank prüfen.",
+      foot4: "Nur zur Information; keine Anlageberatung.",
+    },
+  };
+
   const $ = (id) => document.getElementById(id);
   const els = {
-    segCur: $("segCur"), amount: $("amount"), kur: $("kur"), btnFetch: $("btnFetch"),
+    langSeg: $("langSeg"), inputsCard: $("inputsCard"), resultsSection: $("resultsSection"),
+    segCur: $("segCur"), amount: $("amount"), amountLabel: $("amountLabel"),
+    kur: $("kur"), kurLabel: $("kurLabel"), btnFetch: $("btnFetch"),
     kurNote: $("kurNote"), faiz: $("faiz"), vade: $("vade"), vadeChips: $("vadeChips"),
     stopaj: $("stopaj"), stopajHint: $("stopajHint"), fxFaiz: $("fxFaiz"),
     gSlider: $("gSlider"), gNum: $("gNum"),
@@ -367,13 +571,92 @@
     tileProfit: $("tileProfit"), tileProfitSub: $("tileProfitSub"),
     chartWrap: $("chartWrap"), chart: $("chart"), chartEmpty: $("chartEmpty"),
     tooltip: $("tooltip"), dataTable: $("dataTable"),
+    thRate: $("thRate"), thValue: $("thValue"), thReturn: $("thReturn"),
   };
 
-  const state = { cur: "USD", stopajTouched: false };
+  const state = { cur: "USD", lang: "tr", stopajTouched: false };
   const SYM = { USD: "$", EUR: "€" };
   let rateGen = 0, rateInflight = 0; // bayat kur yanıtlarını düşürmek için
+  let lastNote = { key: "kurNoteDefault", params: null }; // dil değişince notu yeniden yazmak için
+  let nf2, nf0;
 
-  /* ---------- parsing & formatting ---------- */
+  function t(key, params) {
+    let s = (STR[state.lang] && STR[state.lang][key]) || STR.tr[key] || key;
+    if (params) for (const k in params) s = s.split("{" + k + "}").join(params[k]);
+    return s;
+  }
+
+  function makeFormatters() {
+    const loc = STR[state.lang]._locale;
+    nf2 = new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    nf0 = new Intl.NumberFormat(loc, { maximumFractionDigits: 0 });
+  }
+
+  function renderNote() {
+    if (lastNote.key === "kurSource") {
+      els.kurNote.textContent = t("kurSource", {
+        src: lastNote.src,
+        time: new Date(lastNote.dateMs).toLocaleTimeString(STR[state.lang]._locale, { hour: "2-digit", minute: "2-digit" }),
+      });
+    } else {
+      els.kurNote.textContent = t(lastNote.key, lastNote.params);
+    }
+  }
+  function setNote(key, params) {
+    lastNote = { key, params };
+    renderNote();
+  }
+
+  function detectLang() {
+    const saved = localStorage.getItem("kirilma-lang");
+    if (saved && STR[saved]) return saved;
+    const nav = (navigator.language || "en").toLowerCase();
+    if (nav.startsWith("tr")) return "tr";
+    if (nav.startsWith("de")) return "de";
+    return "en";
+  }
+
+  function applyLang() {
+    const lang = state.lang;
+    makeFormatters();
+    document.documentElement.lang = lang;
+    document.title = t("docTitle");
+    const md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute("content", t("metaDesc"));
+
+    for (const el of document.querySelectorAll("[data-i18n]")) {
+      const key = el.getAttribute("data-i18n");
+      if (key === "heroSub") continue;
+      el.textContent = t(key);
+    }
+
+    els.langSeg.setAttribute("aria-label", t("langAria"));
+    els.inputsCard.setAttribute("aria-label", t("inputsAria"));
+    els.resultsSection.setAttribute("aria-label", t("resultsAria"));
+    els.vadeChips.setAttribute("aria-label", t("vadeChipsAria"));
+    els.chart.setAttribute("aria-label", t("chartAria"));
+    els.kur.setAttribute("placeholder", t("kurPlaceholder"));
+
+    for (const b of els.langSeg.querySelectorAll("button")) {
+      const on = b.dataset.lang === lang;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    }
+
+    updateSymbols();
+    syncVadeHint();
+    renderNote();
+    render();
+  }
+
+  function updateSymbols() {
+    const sym = SYM[state.cur];
+    els.amountLabel.textContent = t("amountLabel", { sym });
+    els.kurLabel.textContent = t("kurLabel", { sym });
+    els.thValue.textContent = t("thValue", { sym });
+  }
+
+  /* =================== parsing & formatting =================== */
 
   function parseNum(v) {
     if (typeof v !== "string") return NaN;
@@ -393,18 +676,20 @@
     return Number.isFinite(n) ? n : NaN;
   }
 
-  const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const nf0 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
-
   const fmtKur = (x) => nf2.format(x);
   const fmtTL  = (x) => "₺" + (Math.abs(x) >= 10000 ? nf0.format(x) : nf2.format(x));
   const fmtFx  = (x) => SYM[state.cur] + nf2.format(x);
+  // yüzde yazımı dile göre: tr "%+8,57" — en "+8.57%" — de "+8,57 %"
+  function pctStr(numStr, sign) {
+    if (state.lang === "tr") return "%" + sign + numStr;
+    return sign + numStr + (state.lang === "de" ? " %" : "%");
+  }
   function fmtPct(x, signed = true) {
     const s = x > 0 && signed ? "+" : x < 0 ? "−" : "";
-    return "%" + s + nf2.format(Math.abs(x * 100));
+    return pctStr(nf2.format(Math.abs(x * 100)), s);
   }
 
-  /* ---------- inputs ---------- */
+  /* =================== inputs & persistence =================== */
 
   function readInputs() {
     return {
@@ -418,23 +703,60 @@
     };
   }
 
+  function saveInputs() {
+    try {
+      localStorage.setItem("kirilma-inputs", JSON.stringify({
+        amount: els.amount.value, faiz: els.faiz.value, vade: els.vade.value,
+        stopaj: els.stopaj.value, fxFaiz: els.fxFaiz.value, g: els.gNum.value,
+        cur: state.cur, stopajTouched: state.stopajTouched,
+      }));
+    } catch (_) { /* localStorage kapalı olabilir */ }
+  }
+
+  function restoreInputs() {
+    try {
+      const raw = localStorage.getItem("kirilma-inputs");
+      if (!raw) return;
+      const s = JSON.parse(raw);
+      if (s.amount) els.amount.value = s.amount;
+      if (s.faiz) els.faiz.value = s.faiz;
+      if (s.vade) els.vade.value = s.vade;
+      if (s.stopaj) els.stopaj.value = s.stopaj;
+      if (s.fxFaiz) els.fxFaiz.value = s.fxFaiz;
+      if (s.g) {
+        els.gNum.value = s.g;
+        const gv = parseNum(s.g);
+        if (Number.isFinite(gv)) els.gSlider.value = Math.max(0, Math.min(100, gv));
+      }
+      if (s.cur && SYM[s.cur]) {
+        state.cur = s.cur;
+        for (const x of els.segCur.querySelectorAll("button")) {
+          const on = x.dataset.cur === s.cur;
+          x.classList.toggle("on", on);
+          x.setAttribute("aria-pressed", String(on));
+        }
+      }
+      state.stopajTouched = !!s.stopajTouched;
+    } catch (_) { /* bozuk kayıt yok sayılır */ }
+  }
+
   function suggestedStopaj(days) { return days <= 184 ? 15 : days <= 366 ? 12 : 10; }
 
   function calc(inp) {
     const { amount, r0, rate, days, stopaj, fx, g } = inp;
     if (!(amount > 0) || !(r0 > 0) || !(rate >= 0) || !(days > 0) || !(stopaj >= 0)) return null;
-    const t = days / 365;
-    const iNet = (rate / 100) * t * (1 - stopaj / 100);
-    const grossInt = amount * r0 * (rate / 100) * t;
+    const t_ = days / 365;
+    const iNet = (rate / 100) * t_ * (1 - stopaj / 100);
+    const grossInt = amount * r0 * (rate / 100) * t_;
     const netInt = grossInt * (1 - stopaj / 100);
     const T1 = amount * r0 * (1 + iNet);
-    const fxFactor = 1 + (fx / 100) * t;
+    const fxFactor = 1 + (fx / 100) * t_;
     if (!(fxFactor > 0)) return null;
     const rBreak = (r0 * (1 + iNet)) / fxFactor;
     const tol = rBreak / r0 - 1;
     const tolAnnual = Math.pow(rBreak / r0, 365 / days) - 1;
     const gv = Number.isFinite(g) ? g : 0;
-    const rExp = r0 * Math.pow(1 + gv / 100, t);
+    const rExp = r0 * Math.pow(1 + gv / 100, t_);
     if (!Number.isFinite(rExp) || !(rExp > 0)) return null;
     const baseline = amount * fxFactor;
     const fxValue = T1 / rExp;
@@ -446,16 +768,14 @@
     return { amount, r0, days, iNet, netInt, T1, fxFactor, rBreak, tol, tolAnnual, g: gv, rExp, baseline, fxValue, profit, profitPct, yAt, fxAt };
   }
 
-  /* ---------- render ---------- */
+  /* =================== render =================== */
 
   function render() {
     const inp = readInputs();
     const c = calc(inp);
     if (!c) {
       els.heroValue.textContent = "—";
-      els.heroSub.textContent = inp.r0 > 0
-        ? "Girdileri kontrol et — bir değer eksik ya da geçersiz."
-        : "Hesaplamak için bugünkü kuru gir.";
+      els.heroSub.textContent = inp.r0 > 0 ? t("heroEmptyOther") : t("heroEmptyKur");
       els.tiles.hidden = true;
       els.chart.style.display = "none";
       els.chartEmpty.style.display = "";
@@ -464,24 +784,21 @@
     const sym = SYM[state.cur];
 
     els.heroValue.textContent = fmtKur(c.rBreak) + " ₺";
-    els.heroSub.innerHTML =
-      `Vade sonunda 1 ${sym} = <strong>${fmtKur(c.rBreak)} ₺</strong> seviyesinin ` +
-      `<strong>altındaysa</strong> dövize dönüşte kârdasın, üstündeyse zarardasın ` +
-      `<span style="color:var(--muted)">(kur makası ve masraflar hariç)</span>.`;
+    els.heroSub.innerHTML = t("heroSub", { sym, rate: fmtKur(c.rBreak) });
 
     els.tiles.hidden = false;
     els.tileTL.textContent = fmtTL(c.T1);
-    els.tileTLSub.textContent = "Net faiz: " + fmtTL(c.netInt);
+    els.tileTLSub.textContent = t("tileTLSub", { x: fmtTL(c.netInt) });
 
     els.tileTol.textContent = fmtPct(c.tol);
-    els.tileTolSub.textContent = c.days + " günde — yıllık bileşik " + fmtPct(c.tolAnnual);
+    els.tileTolSub.textContent = t("tileTolSub", { d: c.days, p: fmtPct(c.tolAnnual) });
 
     els.tileExp.textContent = fmtKur(c.rExp) + " ₺";
-    els.tileExpSub.textContent = "Yıllık " + fmtPct(c.g / 100) + " kur artışı varsayımı";
+    els.tileExpSub.textContent = t("tileExpSub", { p: fmtPct(c.g / 100) });
 
     els.tileProfit.textContent = (c.profit >= 0 ? "+" : "−") + sym + nf2.format(Math.abs(c.profit));
     els.tileProfit.className = "value " + (c.profit >= 0 ? "pos" : "neg");
-    els.tileProfitSub.textContent = "Dövizde kalmaya göre " + fmtPct(c.profitPct);
+    els.tileProfitSub.textContent = t("tileProfitSub", { p: fmtPct(c.profitPct) });
 
     els.chartEmpty.style.display = "none";
     els.chart.style.display = "";
@@ -489,7 +806,7 @@
     fillTable(c);
   }
 
-  /* ---------- chart ---------- */
+  /* =================== chart =================== */
 
   const NS = "http://www.w3.org/2000/svg";
   function svgEl(name, attrs, parent) {
@@ -504,8 +821,6 @@
     const n = raw / mag;
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * mag;
   }
-
-  let chartGeom = null; // hover için
 
   function drawChart(c) {
     const svg = els.chart;
@@ -528,7 +843,6 @@
 
     const X = (v) => m.l + ((v - xmin) / (xmax - xmin)) * pw;
     const Y = (v) => m.t + ((ymax - v) / (ymax - ymin)) * ph;
-    chartGeom = { X, Y, xmin, xmax, m, pw, ph, W, H, c };
 
     /* y gridlines + ticks */
     const yStep = niceStep((ymax - ymin) / 6);
@@ -538,7 +852,7 @@
       svgEl("text", {
         x: m.l - 8, y: y + 3.5, "text-anchor": "end", "font-size": 11,
         fill: cssVar("--muted"), "font-variant-numeric": "tabular-nums",
-      }, svg).textContent = "%" + (v > 0 ? "+" : v < 0 ? "−" : "") + nf0.format(Math.abs(v * 100));
+      }, svg).textContent = pctStr(nf0.format(Math.abs(v * 100)), v > 0 ? "+" : v < 0 ? "−" : "");
     }
     /* sıfır çizgisi (taban) */
     svgEl("line", { x1: m.l, x2: m.l + pw, y1: Y(0), y2: Y(0), stroke: cssVar("--axis"), "stroke-width": 1 }, svg);
@@ -553,7 +867,7 @@
     }
     svgEl("text", {
       x: m.l + pw / 2, y: H - 4, "text-anchor": "middle", "font-size": 11, fill: cssVar("--muted"),
-    }, svg).textContent = `Vade sonu kuru (1 ${SYM[state.cur]} = ? ₺)`;
+    }, svg).textContent = t("axisLabel", { sym: SYM[state.cur] });
 
     /* eğri örneklemesi */
     const N = 140;
@@ -583,7 +897,7 @@
       svgEl("text", {
         x: bx + (atRight ? -6 : 6), y: m.t - 8, "text-anchor": atRight ? "end" : "start",
         "font-size": 11, fill: cssVar("--ink-2"), "font-weight": 600,
-      }, svg).textContent = "Başabaş " + nf2.format(c.rBreak);
+      }, svg).textContent = t("breakLabel", { x: nf2.format(c.rBreak) });
     }
 
     /* getiri eğrisi */
@@ -607,7 +921,7 @@
       svgEl("text", {
         x: sx + (atRight ? -9 : 9), y: sy - 9, "text-anchor": atRight ? "end" : "start",
         "font-size": 11, fill: cssVar("--ink-2"),
-      }, svg).textContent = "Senaryo " + fmtPct(c.profitPct);
+      }, svg).textContent = t("scenarioLabel", { p: fmtPct(c.profitPct) });
     }
 
     /* hover katmanı */
@@ -629,8 +943,8 @@
       const cls = yv >= 0 ? "pos" : "neg";
       tip.innerHTML =
         `<div class="t-kur">1 ${SYM[state.cur]} = ${fmtKur(xv)} ₺</div>` +
-        `<div>Getiri: <span class="${cls}">${fmtPct(yv)}</span></div>` +
-        `<div>Vade sonu: ${fmtFx(c.fxAt(xv))}</div>`;
+        `<div>${t("tipReturn")}: <span class="${cls}">${fmtPct(yv)}</span></div>` +
+        `<div>${t("tipMaturity")}: ${fmtFx(c.fxAt(xv))}</div>`;
       tip.style.display = "block";
       const wrapRect = els.chartWrap.getBoundingClientRect();
       const scale = wrapRect.width / W;
@@ -646,7 +960,7 @@
     });
   }
 
-  /* ---------- table ---------- */
+  /* =================== table =================== */
 
   function fillTable(c) {
     const tbody = els.dataTable.querySelector("tbody");
@@ -662,21 +976,21 @@
       const y = c.yAt(x);
       const tr = document.createElement("tr");
       if (isBreak) tr.className = "break";
-      const label = fmtKur(x) + " ₺" + (isBreak ? " (başabaş)" : "");
+      const label = fmtKur(x) + " ₺" + (isBreak ? " " + t("breakRow") : "");
       const cls = y > 1e-9 ? "pos" : y < -1e-9 ? "neg" : "";
       tr.innerHTML = `<td>${label}</td><td>${fmtFx(c.fxAt(x))}</td><td class="${cls}">${fmtPct(y)}</td>`;
       tbody.appendChild(tr);
     }
   }
 
-  /* ---------- live rate ---------- */
+  /* =================== live rate =================== */
 
   async function fetchRate(silent) {
     const cur = state.cur;
     const gen = ++rateGen;
     rateInflight++;
     els.btnFetch.disabled = true;
-    if (!silent) els.kurNote.textContent = "Kur alınıyor…";
+    if (!silent) setNote("kurFetching");
     try {
       let rate = null, src = "";
       try {
@@ -690,11 +1004,12 @@
       if (!rate) throw new Error("no rate");
       if (gen !== rateGen || cur !== state.cur) return; // bayat yanıt: kullanıcı yazdı ya da para birimi değişti
       els.kur.value = nf2.format(rate);
-      els.kurNote.textContent = `Kaynak: ${src} — ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`;
+      lastNote = { key: "kurSource", src, dateMs: Date.now() }; // saat, gösterim anında yerelleşir
+      renderNote();
       render();
     } catch (_) {
       if (gen === rateGen && !silent) {
-        els.kurNote.textContent = "Kur alınamadı — elle girebilirsin.";
+        setNote("kurFail");
         render();
       }
     } finally {
@@ -702,7 +1017,15 @@
     }
   }
 
-  /* ---------- events ---------- */
+  /* =================== events =================== */
+
+  els.langSeg.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-lang]");
+    if (!b || state.lang === b.dataset.lang) return;
+    state.lang = b.dataset.lang;
+    try { localStorage.setItem("kirilma-lang", state.lang); } catch (_) {}
+    applyLang();
+  });
 
   els.segCur.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-cur]");
@@ -713,7 +1036,8 @@
       x.classList.toggle("on", on);
       x.setAttribute("aria-pressed", String(on));
     }
-    for (const s of document.querySelectorAll("[data-cursym]")) s.textContent = SYM[state.cur];
+    updateSymbols();
+    saveInputs();
     // eski para biriminin kuru yeni birim için geçersiz: temizle, boş duruma düş, yeni birimin kurunu çek
     els.kur.value = "";
     rateGen++;
@@ -726,8 +1050,16 @@
     if (!b) return;
     els.vade.value = b.dataset.days;
     syncVade();
+    saveInputs();
     render();
   });
+
+  let lastStopajP = 15;
+  function syncVadeHint() {
+    const days = parseNum(els.vade.value);
+    if (Number.isFinite(days) && days > 0) lastStopajP = suggestedStopaj(days);
+    els.stopajHint.textContent = t("stopajHint", { p: lastStopajP });
+  }
 
   function syncVade() {
     const days = parseNum(els.vade.value);
@@ -737,37 +1069,46 @@
       b.setAttribute("aria-pressed", String(on));
     }
     if (Number.isFinite(days) && days > 0) {
-      const s = suggestedStopaj(days);
-      els.stopajHint.textContent = `Vadeye göre önerilen: %${s} — güncel oranı bankandan teyit et.`;
-      if (!state.stopajTouched) els.stopaj.value = String(s);
+      syncVadeHint();
+      if (!state.stopajTouched) els.stopaj.value = String(suggestedStopaj(days));
     }
   }
 
-  els.vade.addEventListener("input", () => { syncVade(); render(); });
+  els.vade.addEventListener("input", () => { syncVade(); saveInputs(); render(); });
   els.stopaj.addEventListener("input", () => {
     state.stopajTouched = els.stopaj.value.trim() !== ""; // boşaltılırsa otomatik öneri geri gelsin
+    saveInputs();
     render();
   });
 
-  els.gSlider.addEventListener("input", () => { els.gNum.value = els.gSlider.value; render(); });
+  els.gSlider.addEventListener("input", () => { els.gNum.value = els.gSlider.value; saveInputs(); render(); });
   els.gNum.addEventListener("input", () => {
     const v = parseNum(els.gNum.value);
     if (Number.isFinite(v)) els.gSlider.value = Math.max(0, Math.min(100, v));
+    saveInputs();
     render();
   });
 
-  for (const id of ["amount", "faiz", "fxFaiz"]) $(id).addEventListener("input", render);
-  els.kur.addEventListener("input", () => { rateGen++; render(); }); // elle giriş, bekleyen fetch'i geçersiz kılar
+  for (const id of ["amount", "faiz", "fxFaiz"]) $(id).addEventListener("input", () => { saveInputs(); render(); });
+  els.kur.addEventListener("input", () => {
+    rateGen++; // elle giriş, bekleyen fetch'i geçersiz kılar
+    if (lastNote.key === "kurFetching") setNote("kurNoteDefault"); // "alınıyor…" asılı kalmasın
+    render();
+  });
   els.btnFetch.addEventListener("click", () => fetchRate(false));
 
   if ("ResizeObserver" in window) {
-    let t = null;
-    new ResizeObserver(() => { clearTimeout(t); t = setTimeout(render, 80); }).observe(els.chartWrap);
+    let tmr = null;
+    new ResizeObserver(() => { clearTimeout(tmr); tmr = setTimeout(render, 80); }).observe(els.chartWrap);
   }
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 
-  /* ilk açılış: kur boşsa sessizce çekmeyi dene */
-  render();
+  /* =================== ilk açılış =================== */
+
+  restoreInputs();
+  syncVade();
+  state.lang = detectLang();
+  applyLang(); // render() da çağırır
   if (!els.kur.value.trim()) fetchRate(true);
 
   /* PWA: yalnızca http(s) üzerinden servis edilirken service worker kaydet */
