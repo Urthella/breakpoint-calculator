@@ -16,6 +16,25 @@
 <meta property="og:url" content="https://kirilma-noktasi.vercel.app/">
 <meta property="og:image" content="https://kirilma-noktasi.vercel.app/icons/icon-512.png">
 <title>Kırılma Noktası — TL Mevduat Başabaş Hesaplayıcı</title>
+<link rel="canonical" href="https://kirilma-noktasi.vercel.app/">
+<link rel="alternate" hreflang="tr" href="https://kirilma-noktasi.vercel.app/?l=tr">
+<link rel="alternate" hreflang="en" href="https://kirilma-noktasi.vercel.app/?l=en">
+<link rel="alternate" hreflang="de" href="https://kirilma-noktasi.vercel.app/?l=de">
+<link rel="alternate" hreflang="x-default" href="https://kirilma-noktasi.vercel.app/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Kırılma Noktası",
+  "alternateName": "Breakpoint — TRY Deposit Break-Even Calculator",
+  "url": "https://kirilma-noktasi.vercel.app/",
+  "description": "Doları/euroyu TL mevduata yatırınca dövize dönüşün hangi kura kadar kârlı olduğunu hesaplayan başabaş hesaplayıcısı; güncel banka faizleri ve stopaj bilgisiyle.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "inLanguage": ["tr", "en", "de"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
 <style>
   :root {
     color-scheme: light;
@@ -386,6 +405,7 @@
   .hero .value { font-size: 46px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
   .hero .sub   { font-size: 14px; color: var(--ink-2); margin-top: 6px; max-width: 55ch; }
   .hero .sub strong { color: var(--ink); font-weight: 600; }
+  .share-btn { margin-top: 14px; padding: 8px 16px; font-size: 13px; gap: 6px; }
 
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
   .tile {
@@ -582,6 +602,7 @@
         <div class="label" data-i18n="heroLabel">Kırılma noktası (başabaş kuru)</div>
         <div class="value" id="heroValue">—</div>
         <div class="sub" id="heroSub">Hesaplamak için bugünkü kuru gir.</div>
+        <button type="button" class="pill outline share-btn" id="shareBtn" hidden>🔗 <span data-i18n="shareBtn">Senaryoyu paylaş</span></button>
       </div>
 
       <div class="tiles" id="tiles" hidden>
@@ -620,6 +641,17 @@
           <div><div class="label" data-i18n="bdMonthly">Aylık net (30 gün)</div><div class="value" id="bdMonthly">—</div></div>
           <div><div class="label" data-i18n="bdYearly">Yıllık net</div><div class="value" id="bdYearly">—</div></div>
         </div>
+      </div>
+
+      <div class="card breakdown" id="cmpCard" hidden>
+        <h2 data-i18n="cmpTitle">Hangi vade? — 365 gün ufku</h2>
+        <div style="overflow-x:auto">
+          <table id="cmpTable">
+            <thead><tr><th data-i18n="cmpThTerm">Vade</th><th data-i18n="cmpThRate">Faiz</th><th data-i18n="cmpThEnd">Vade sonu TL</th><th data-i18n="cmpThBreak">Başabaş</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="src-note" id="cmpNote"></p>
       </div>
 
       <div class="card chart-card">
@@ -829,6 +861,12 @@
       g6q: "Kur korumalı mevduat (KKM) hâlâ var mı?",
       g6a: "KKM yeni açılışlara kapatıldı. Bugün temel seçenekler klasik TL vadeli mevduat, döviz mevduatı ve katılım hesapları; bu site TL mevduat + dövize dönüş senaryosunu hesaplar.",
       faizHint: "Piyasa tepe oranı ≈ %{r} ({d} gün) — {date}. Bankandan teyit et.",
+      cmpTitle: "Hangi vade? — 365 gün ufku",
+      cmpThTerm: "Vade", cmpThRate: "Faiz", cmpThEnd: "Vade sonu TL", cmpThBreak: "Başabaş",
+      cmpNote: "Kısa vadeler aynı faizle yenilenmiş sayılır; faizler eğri tahmini ({date}), stopaj vadeye göre uygulanır.",
+      dayUnit: "{d} gün",
+      shareBtn: "Senaryoyu paylaş",
+      shareCopied: "Link kopyalandı ✓",
       rollLabel: "Vade sonunda aynı faizle yenile (bileşik)",
       rollHorizonLabel: "Toplam süre (gün)",
       rollHint: "Her vade sonunda stopaj kesilir, kalan net faiz anaparaya eklenir.",
@@ -941,6 +979,12 @@
       g6q: "Does FX-protected deposit (KKM) still exist?",
       g6a: "KKM is closed to new accounts. Today the main options are classic TRY time deposits, FX deposits and participation accounts; this site models the TRY deposit + convert-back scenario.",
       faizHint: "Market top rate ≈ {r}% for {d} days — as of {date}. Verify with your bank.",
+      cmpTitle: "Which term? — 365-day horizon",
+      cmpThTerm: "Term", cmpThRate: "Rate", cmpThEnd: "TRY at horizon", cmpThBreak: "Break-even",
+      cmpNote: "Shorter terms are assumed renewed at the same rate; rates are curve estimates ({date}), withholding is applied per term.",
+      dayUnit: "{d} days",
+      shareBtn: "Share scenario",
+      shareCopied: "Link copied ✓",
       rollLabel: "Renew at maturity at the same rate (compound)",
       rollHorizonLabel: "Total horizon (days)",
       rollHint: "Withholding tax is deducted at each rollover; the net interest is added to the principal.",
@@ -1053,6 +1097,12 @@
       g6q: "Gibt es das kursgesicherte Festgeld (KKM) noch?",
       g6a: "KKM ist für Neuanlagen geschlossen. Heute sind die Hauptoptionen klassisches TRY-Festgeld, Devisenkonten und Beteiligungskonten; diese Seite modelliert TRY-Festgeld + Rücktausch.",
       faizHint: "Markt-Spitzenzins ≈ {r} % für {d} Tage — Stand {date}. Bei der Bank prüfen.",
+      cmpTitle: "Welche Laufzeit? — 365-Tage-Horizont",
+      cmpThTerm: "Laufzeit", cmpThRate: "Zins", cmpThEnd: "TRY am Ende", cmpThBreak: "Break-even",
+      cmpNote: "Kürzere Laufzeiten gelten als zum gleichen Zins verlängert; Zinssätze sind Kurvenschätzungen ({date}), Quellensteuer je Laufzeit.",
+      dayUnit: "{d} Tage",
+      shareBtn: "Szenario teilen",
+      shareCopied: "Link kopiert ✓",
       rollLabel: "Bei Fälligkeit zum gleichen Zins verlängern (Zinseszins)",
       rollHorizonLabel: "Gesamtdauer (Tage)",
       rollHint: "Bei jeder Verlängerung wird die Quellensteuer abgezogen; der Nettozins wird dem Kapital zugeschlagen.",
@@ -1084,6 +1134,7 @@
     breakdownCard: $("breakdownCard"), bdGross: $("bdGross"), bdTaxLabel: $("bdTaxLabel"),
     bdTax: $("bdTax"), bdNet: $("bdNet"), bdTotal: $("bdTotal"),
     bdDaily: $("bdDaily"), bdMonthly: $("bdMonthly"), bdYearly: $("bdYearly"),
+    cmpCard: $("cmpCard"), cmpTable: $("cmpTable"), cmpNote: $("cmpNote"), shareBtn: $("shareBtn"),
   };
 
   const state = { cur: "USD", lang: "tr", stopajTouched: false, faizTouched: false };
@@ -1344,6 +1395,52 @@
   /* 9 Temmuz 2025 kararnamesi: ≤6 ay %17,5 — ≤1 yıl %15 — >1 yıl %10 */
   function suggestedStopaj(days) { return days <= 184 ? 17.5 : days <= 366 ? 15 : 10; }
 
+  /* paylaşılabilir senaryo linki: girdiler URL parametrelerinde taşınır */
+  function buildShareUrl() {
+    const p = new URLSearchParams();
+    const set = (k, v) => { if (v != null && String(v).trim() !== "") p.set(k, v); };
+    set("a", els.amount.value); set("k", els.kur.value); set("f", els.faiz.value);
+    set("v", els.vade.value); set("s", els.stopaj.value); set("x", els.fxFaiz.value);
+    set("g", els.gNum.value);
+    if (els.rollover.checked) { p.set("r", "1"); set("h", els.horizon.value); }
+    p.set("c", state.cur);
+    p.set("l", state.lang);
+    return location.origin + location.pathname + "?" + p.toString();
+  }
+
+  function applyUrlParams() {
+    const p = new URLSearchParams(location.search);
+    if (![...p.keys()].length) return;
+    const setIf = (key, el) => { const v = p.get(key); if (v != null && v !== "") el.value = v; };
+    setIf("a", els.amount); setIf("k", els.kur); setIf("f", els.faiz);
+    setIf("v", els.vade); setIf("s", els.stopaj); setIf("x", els.fxFaiz);
+    const gp = p.get("g");
+    if (gp != null && gp !== "") {
+      els.gNum.value = gp;
+      const gv = parseNum(gp);
+      if (Number.isFinite(gv)) els.gSlider.value = Math.max(0, Math.min(100, gv));
+    }
+    if (p.get("r") === "1") {
+      els.rollover.checked = true;
+      els.rollWrap.hidden = false;
+      const h = p.get("h");
+      if (h) els.horizon.value = h;
+    }
+    const c = p.get("c");
+    if (c && SYM[c]) {
+      state.cur = c;
+      for (const x of els.segCur.querySelectorAll("button")) {
+        const on = x.dataset.cur === c;
+        x.classList.toggle("on", on);
+        x.setAttribute("aria-pressed", String(on));
+      }
+    }
+    if (p.get("f")) state.faizTouched = true;   // linkteki oran bilinçli değer
+    if (p.get("s")) state.stopajTouched = true;
+    const l = p.get("l");
+    if (l && STR[l]) state.urlLang = l;
+  }
+
   /* Ters faiz eğrisi (indirim beklentisi): kısa vade yüksek, uzun vade düşük.
      32g: piyasa tepe (hesapkurdu, 17.08.2026); diğerleri ≈ tahmini — alan düzenlenebilir. */
   const RATE_CURVE = { asOf: "17.08.2026" };
@@ -1391,6 +1488,8 @@
       els.heroSub.textContent = inp.r0 > 0 ? t("heroEmptyOther") : t("heroEmptyKur");
       els.tiles.hidden = true;
       els.breakdownCard.hidden = true;
+      els.cmpCard.hidden = true;
+      els.shareBtn.hidden = true;
       els.chart.style.display = "none";
       els.chartEmpty.style.display = "";
       return;
@@ -1424,6 +1523,30 @@
     els.bdDaily.textContent = fmtTL(c.netInt / c.effDays);
     els.bdMonthly.textContent = fmtTL((c.netInt / c.effDays) * 30);
     els.bdYearly.textContent = fmtTL((c.netInt / c.effDays) * 365);
+
+    /* vade karşılaştırma: hepsi 365 gün ufkuna taşınmış (kısa vadeler yenilenmiş) */
+    els.cmpCard.hidden = false;
+    els.shareBtn.hidden = false;
+    const cmpBody = els.cmpTable.querySelector("tbody");
+    cmpBody.innerHTML = "";
+    const H = 365;
+    const fxFH = 1 + (inp.fx / 100) * (H / 365);
+    for (const d of [32, 92, 181, 365]) {
+      const rate = curveRate(d), st = suggestedStopaj(d);
+      const iN = (rate / 100) * (d / 365) * (1 - st / 100);
+      const f = Math.pow(1 + iN, H / d);
+      const T = c.amount * c.r0 * f;
+      const rB = (c.r0 * f) / fxFH;
+      const tr = document.createElement("tr");
+      if (d === c.days) tr.className = "break";
+      tr.innerHTML =
+        `<td>${t("dayUnit", { d: nf0.format(d) })}</td>` +
+        `<td>${pctStr(nfP.format(rate), "")}</td>` +
+        `<td>${fmtTL(T)}</td>` +
+        `<td>${fmtKur(rB)} ₺</td>`;
+      cmpBody.appendChild(tr);
+    }
+    els.cmpNote.textContent = t("cmpNote", { date: RATE_CURVE.asOf });
 
     els.chartEmpty.style.display = "none";
     els.chart.style.display = "";
@@ -1794,6 +1917,22 @@
     render();
   });
   els.horizon.addEventListener("input", () => { saveInputs(); render(); });
+  els.shareBtn.addEventListener("click", async () => {
+    const url = buildShareUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+    const span = els.shareBtn.querySelector("span");
+    span.textContent = t("shareCopied");
+    setTimeout(() => { span.textContent = t("shareBtn"); }, 1600);
+  });
   els.kur.addEventListener("input", () => {
     rateGen++; // elle giriş, bekleyen fetch'i geçersiz kılar
     if (lastNote.key === "kurFetching") setNote("kurNoteDefault"); // "alınıyor…" asılı kalmasın
@@ -1810,7 +1949,8 @@
   /* =================== ilk açılış =================== */
 
   restoreInputs();
-  state.lang = detectLang();
+  applyUrlParams(); // paylaşılan link, kayıtlı girdileri geçersiz kılar
+  state.lang = (state.urlLang && STR[state.urlLang]) ? state.urlLang : detectLang();
   state.theme = (() => { try { const v = localStorage.getItem("kirilma-theme"); return v === "light" || v === "dark" ? v : "auto"; } catch (_) { return "auto"; } })();
   applyTheme(true); // grafik ilk applyLang'de çizilir
   makeFormatters();

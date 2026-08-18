@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kirilma-noktasi.vercel.app/sitemap.xml
