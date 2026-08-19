@@ -4,12 +4,12 @@
    - Kur API'leri (cross-origin) hiç önbelleklenmez
    - Önbellek anahtarı query'siz normalize edilir (utm'li linkler şişirmez)
    - Yollar göreli: alt dizinde de çalışır */
-const CACHE = "kirilma-v3"; // v3: yeni logo ikonlari
+const CACHE = "kirilma-v4"; // v4: kullanicinin logosu (Breakpoint.jpg)
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./favicon.svg",
+  "./favicon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
