@@ -503,7 +503,7 @@
       <span class="line"><span class="line-in" style="--d:80ms" data-i18n="heroH1a">Dövizden TL faizine —</span></span>
       <span class="line"><span class="line-in" style="--d:220ms" data-i18n="heroH1b">kırılma noktanı bil.</span></span>
     </h1>
-    <p class="hero-sub" data-i18n="heroSub">Doları ya da euroyu TL mevduata yatırdığında kazandığın faiz ile kaybettiğin kur arasındaki başabaş noktasını hesapla; güncel banka faizlerini ve stopaj oranlarını tek yerden gör.</p>
+    <p class="hero-sub" data-i18n="heroIntro">Doları ya da euroyu TL mevduata yatırdığında kazandığın faiz ile kaybettiğin kur arasındaki başabaş noktasını hesapla; güncel banka faizlerini ve stopaj oranlarını tek yerden gör.</p>
     <div class="hero-ctas">
       <a class="pill dark" href="#hesaplayici" data-i18n="heroCta1">Hesapla</a>
       <a class="pill outline" href="#faizler" data-i18n="heroCta2">Banka faizleri</a>
@@ -829,7 +829,7 @@
       heroEyebrow: "Yurt dışından TL mevduata yatıranlar için",
       heroH1a: "Dövizden TL faizine —",
       heroH1b: "kırılma noktanı bil.",
-      heroSub: "Doları ya da euroyu TL mevduata yatırdığında kazandığın faiz ile kaybettiğin kur arasındaki başabaş noktasını hesapla; güncel banka faizlerini ve stopaj oranlarını tek yerden gör.",
+      heroIntro: "Doları ya da euroyu TL mevduata yatırdığında kazandığın faiz ile kaybettiğin kur arasındaki başabaş noktasını hesapla; güncel banka faizlerini ve stopaj oranlarını tek yerden gör.",
       heroCta1: "Hesapla", heroCta2: "Banka faizleri",
       liveUpd: "Canlı piyasa — {t}",
       banksEyebrow: "Güncel piyasa",
@@ -947,7 +947,7 @@
       heroEyebrow: "For people abroad investing in TRY deposits",
       heroH1a: "From FX to TRY interest —",
       heroH1b: "know your breakpoint.",
-      heroSub: "Calculate the break-even between the interest you earn and the lira you lose when putting dollars or euros into a Turkish deposit — with live bank rates and current withholding tax in one place.",
+      heroIntro: "Calculate the break-even between the interest you earn and the lira you lose when putting dollars or euros into a Turkish deposit — with live bank rates and current withholding tax in one place.",
       heroCta1: "Calculate", heroCta2: "Bank rates",
       liveUpd: "Live market — {t}",
       banksEyebrow: "Market today",
@@ -1065,7 +1065,7 @@
       heroEyebrow: "Für Menschen im Ausland, die in TRY-Festgeld anlegen",
       heroH1a: "Von Devisen zu TRY-Zinsen —",
       heroH1b: "kenne deinen Break-even.",
-      heroSub: "Berechne den Punkt, an dem sich Zinsgewinn und Lira-Abwertung ausgleichen, wenn du Dollar oder Euro in türkisches Festgeld anlegst — mit aktuellen Bankzinsen und Quellensteuer an einem Ort.",
+      heroIntro: "Berechne den Punkt, an dem sich Zinsgewinn und Lira-Abwertung ausgleichen, wenn du Dollar oder Euro in türkisches Festgeld anlegst — mit aktuellen Bankzinsen und Quellensteuer an einem Ort.",
       heroCta1: "Berechnen", heroCta2: "Bankzinsen",
       liveUpd: "Live-Markt — {t}",
       banksEyebrow: "Markt heute",
@@ -1206,7 +1206,6 @@
 
     for (const el of document.querySelectorAll("[data-i18n]")) {
       const key = el.getAttribute("data-i18n");
-      if (key === "heroSub") continue;
       el.textContent = t(key);
     }
 
