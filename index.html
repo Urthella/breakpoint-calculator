@@ -483,7 +483,7 @@
     <nav class="topnav" aria-label="Bölümler">
       <a href="#hesaplayici" data-i18n="navCalc">Hesaplayıcı</a>
       <a href="#faizler" data-i18n="navBanks">Banka faizleri</a>
-      <a href="#stopaj" data-i18n="navStopaj">Stopaj</a>
+      <a href="#stopaj-oranlari" data-i18n="navStopaj">Stopaj</a>
       <a href="#rehber" data-i18n="navGuide">Rehber</a>
     </nav>
     <div class="langseg">
@@ -562,7 +562,7 @@
       <div class="field">
         <label for="stopaj" data-i18n="stopajLabel">Stopaj (%)</label>
         <input type="text" id="stopaj" inputmode="decimal" value="17,5">
-        <div class="hint" id="stopajHint">Vadeye göre önerilen: %15 — güncel oranı bankandan teyit et.</div>
+        <div class="hint" id="stopajHint">Vadeye göre önerilen: %17,5 — güncel oranı bankandan teyit et.</div>
       </div>
 
       <div class="field">
@@ -632,7 +632,7 @@
         <h2 data-i18n="bdTitle">Getiri dökümü</h2>
         <div class="bd-rows">
           <div class="bd-row"><span data-i18n="bdGross">Brüt faiz</span><span id="bdGross">—</span></div>
-          <div class="bd-row"><span id="bdTaxLabel">Stopaj kesintisi (%15)</span><span id="bdTax">—</span></div>
+          <div class="bd-row"><span id="bdTaxLabel">Stopaj kesintisi (%17,5)</span><span id="bdTax">—</span></div>
           <div class="bd-row"><span data-i18n="bdNet">Net faiz</span><span id="bdNet">—</span></div>
           <div class="bd-row total"><span data-i18n="bdTotal">Vade sonu toplam</span><span id="bdTotal">—</span></div>
         </div>
@@ -689,7 +689,7 @@
   </section>
 
   <!-- ============ STOPAJ ============ -->
-  <section class="sec" id="stopaj">
+  <section class="sec" id="stopaj-oranlari">
     <p class="eyebrow" data-i18n="stopajEyebrow">Vergi</p>
     <h2 class="sec-title" data-i18n="stopajTitle">Güncel stopaj oranları</h2>
     <p class="sec-desc" data-i18n="stopajDesc">TL vadeli mevduat faizinden kesilen stopaj, vadeye göre değişir. Hesaplayıcı seçtiğin vadeye göre doğru oranı otomatik önerir.</p>
@@ -729,7 +729,7 @@
         <ul>
           <li><a href="#hesaplayici" data-i18n="navCalc">Hesaplayıcı</a></li>
           <li><a href="#faizler" data-i18n="navBanks">Banka faizleri</a></li>
-          <li><a href="#stopaj" data-i18n="navStopaj">Stopaj</a></li>
+          <li><a href="#stopaj-oranlari" data-i18n="navStopaj">Stopaj</a></li>
           <li><a href="#rehber" data-i18n="navGuide">Rehber</a></li>
         </ul>
       </div>
@@ -1145,17 +1145,17 @@
 
   /* banka faizleri — elle güncellenen veri (kaynak + tarih aşağıda gösterilir) */
   const BANKS = {
-    asOf: "17.08.2026", vade: 32,
+    asOf: "24.12.2026", vade: 32,
     rows: [
-      { name: "Odeabank", rate: 46.0 },
-      { name: "Alternatif Bank", rate: 46.0 },
-      { name: "Türkiye Finans", rate: 46.0 },
-      { name: "ON Dijital", rate: 45.5, note: "new" },
-      { name: "DenizBank", rate: 45.0 },
-      { name: "Şekerbank", rate: 45.0 },
-      { name: "ING", rate: 44.0 },
-      { name: "TEB", rate: 44.0 },
-      { name: "QNB", rate: 43.5, note: "newLimit" },
+      { name: "Ziraat Dinamik", rate: 45.0 },
+      { name: "hadi bank", rate: 44.0 },
+      { name: "ON Dijital", rate: 43.0, note: "new" },
+      { name: "Odeabank", rate: 43.0 },
+      { name: "ING", rate: 43.0 },
+      { name: "Türkiye Finans", rate: 43.0 },
+      { name: "Şekerbank", rate: 42.5 },
+      { name: "DenizBank", rate: 42.0 },
+      { name: "QNB", rate: 42.0, note: "newLimit" },
     ],
   };
 
@@ -1392,7 +1392,8 @@
     } catch (_) { /* bozuk kayıt yok sayılır */ }
   }
 
-  /* 9 Temmuz 2025 kararnamesi: ≤6 ay %17,5 — ≤1 yıl %15 — >1 yıl %10 */
+  /* 9 Temmuz 2025 kararnamesi: ≤6 ay %17,5 — ≤1 yıl %15 — >1 yıl %10.
+     11444 sayılı karar (RG 20.06.2026, 33286) süreyi 31.12.2026'ya uzattı; yılbaşında yeniden bak. */
   function suggestedStopaj(days) { return days <= 184 ? 17.5 : days <= 366 ? 15 : 10; }
 
   /* paylaşılabilir senaryo linki: girdiler URL parametrelerinde taşınır */
@@ -1442,9 +1443,9 @@
   }
 
   /* Ters faiz eğrisi (indirim beklentisi): kısa vade yüksek, uzun vade düşük.
-     32g: piyasa tepe (hesapkurdu, 17.08.2026); diğerleri ≈ tahmini — alan düzenlenebilir. */
+     32g: piyasa tepe (hesapkurdu, 24.12.2026); diğerleri ≈ 17.08.2026 tahmini — alan düzenlenebilir. */
   const RATE_CURVE = { asOf: "17.08.2026" };
-  function curveRate(days) { return days <= 45 ? 46 : days <= 120 ? 44 : days <= 270 ? 41 : 37; }
+  function curveRate(days) { return days <= 45 ? 45 : days <= 120 ? 44 : days <= 270 ? 41 : 37; }
 
   function calc(inp) {
     const { amount, r0, rate, days, stopaj, fx, g, roll, horizon } = inp;

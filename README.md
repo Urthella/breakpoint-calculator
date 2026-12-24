@@ -36,7 +36,7 @@ open.er-api.com); çevrimdışıysa kuru elle girebilirsin.
 - Basit faiz (gün/365), stopaj yalnızca faizden kesilir.
 - Kur makası, masraflar ve vergi istisnaları hariç; bireysel mevduatta kur
   kazancı vergisiz varsayılır.
-- Stopaj önerisi vadeye göre otomatik doldurulur (≤6 ay %15, ≤1 yıl %12,
+- Stopaj önerisi vadeye göre otomatik doldurulur (≤6 ay %17,5, ≤1 yıl %15,
   >1 yıl %10) ama oranlar kararnameyle değişir — bankandan teyit et.
 
 Bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.
