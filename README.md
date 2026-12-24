@@ -40,3 +40,7 @@ open.er-api.com); çevrimdışıysa kuru elle girebilirsin.
   >1 yıl %10) ama oranlar kararnameyle değişir — bankandan teyit et.
 
 Bilgilendirme amaçlıdır; yatırım tavsiyesi değildir.
+
+## Lisans
+
+[MIT](LICENSE)
